@@ -34,7 +34,7 @@
                     <input type="number" step="0.01" id="stok_awal" value="100" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emeraldBrand hover:bg-emeraldDark text-white text-xs font-bold transition">Simpan</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold transition">Simpan</button>
                     <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold text-slate-600">Batal</button>
                 </div>
             </form>
@@ -76,7 +76,7 @@ function muatGudang() {
         const tbody = document.getElementById('tabel-gudang');
         tbody.innerHTML = '';
         res.data.data.forEach(g => {
-            const stokClass = g.stok_saat_ini < g.batas_minimum ? 'text-red-600' : 'text-emeraldBrand';
+            const stokClass = g.stok_saat_ini < g.batas_minimum ? 'text-error' : 'text-primary';
             tbody.innerHTML += `
                 <tr class="hover:bg-stone-50">
                     <td class="py-3.5 px-4 font-bold">${g.kode_gudang}</td>
@@ -114,6 +114,9 @@ document.getElementById('form-gudang').addEventListener('submit', function(e) {
         tampilPesan('emerald', res.data.message);
         resetForm();
         muatGudang();
+        if (window.eleuitNotifySync) {
+            window.eleuitNotifySync('warehouses');
+        }
     }).catch(err => {
         tampilPesan('red', err.response?.data?.message || 'Terjadi kesalahan validasi.');
     });
@@ -135,6 +138,9 @@ function hapusGudang(id) {
     axios.delete(`/api/gudang/${id}`).then(res => {
         tampilPesan('emerald', res.data.message);
         muatGudang();
+        if (window.eleuitNotifySync) {
+            window.eleuitNotifySync('warehouses');
+        }
     }).catch(err => {
         tampilPesan('red', err.response?.data?.message || 'Gagal menghapus.');
     });
@@ -152,5 +158,8 @@ function tampilPesan(color, msg) {
 }
 
 document.addEventListener('DOMContentLoaded', muatGudang);
+if (window.eleuitRegisterRefresh) {
+    window.eleuitRegisterRefresh(muatGudang);
+}
 </script>
 @endpush

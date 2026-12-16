@@ -223,6 +223,67 @@ globalThis.tailwind.config = {
       axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
     }
     axios.defaults.headers.common['Accept'] = 'application/json';
+
+    (function () {
+      const SYNC_KEY = 'eleuit:last-sync';
+      const listeners = [];
+      let channel = null;
+
+      if ('BroadcastChannel' in window) {
+        channel = new BroadcastChannel('eleuit-sync');
+        channel.onmessage = function () {
+          triggerRefreshes();
+        };
+      }
+
+      function triggerRefreshes() {
+        listeners.forEach(function (fn) {
+          try {
+            fn();
+          } catch (e) {}
+        });
+      }
+
+      window.eleuitRegisterRefresh = function (fn) {
+        if (typeof fn === 'function') {
+          listeners.push(fn);
+        }
+      };
+
+      window.eleuitNotifySync = function (scope) {
+        const payload = { scope: scope || 'all', ts: Date.now(), nonce: Math.random() };
+        try {
+          localStorage.setItem(SYNC_KEY, JSON.stringify(payload));
+        } catch (e) {}
+        if (channel) {
+          try {
+            channel.postMessage(payload);
+          } catch (e) {}
+        }
+      };
+
+      window.addEventListener('storage', function (e) {
+        if (e.key === SYNC_KEY) {
+          triggerRefreshes();
+        }
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+          triggerRefreshes();
+        }
+      });
+
+      window.addEventListener('focus', function () {
+        triggerRefreshes();
+      });
+
+      setInterval(function () {
+        if (!document.hidden && listeners.length > 0) {
+          triggerRefreshes();
+        }
+      }, 5000);
+    })();
   </script>
   @stack('scripts')
 

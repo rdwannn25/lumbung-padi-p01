@@ -30,6 +30,10 @@
           </select>
         </label>
         <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-on-surface">Rendemen Default (0.10 - 1.00)</span>
+          <input type="number" step="0.01" min="0.1" max="1" id="default_yield_rate" value="0.64" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-mono text-mono-md">
+        </label>
+        <label class="flex flex-col gap-1">
           <span class="font-label text-label-md text-on-surface">Keterangan</span>
           <textarea id="keterangan" rows="2" class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md"></textarea>
         </label>
@@ -52,6 +56,7 @@
               <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Kode</th>
               <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Nama Jenis Beras</th>
               <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Kualitas</th>
+              <th class="px-4 py-3 text-on-surface-variant font-label text-label-md text-right">Rendemen</th>
               <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Keterangan</th>
               <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Aksi</th>
             </tr>
@@ -76,6 +81,7 @@ function muatBeras() {
           <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface">${b.kode_jenis}</td>
           <td class="px-4 py-3.5 font-body text-body-md text-on-surface font-medium">${b.nama_jenis}</td>
           <td class="px-4 py-3.5"><span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">${b.kualitas}</span></td>
+          <td class="px-4 py-3.5 text-right font-mono text-mono-md text-on-surface tabular-nums">${Math.round((b.default_yield_rate || 0.64) * 100)}%</td>
           <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">${b.keterangan || '-'}</td>
           <td class="px-4 py-3.5 whitespace-nowrap space-x-1">
             <button onclick='editBeras(${JSON.stringify(b)})' class="px-2.5 py-1 rounded-sm bg-secondary-container text-on-secondary-container font-label text-label-sm">Ubah</button>
@@ -94,6 +100,7 @@ document.getElementById('form-beras').addEventListener('submit', function(e) {
     kode_jenis: document.getElementById('kode_jenis').value,
     nama_jenis: document.getElementById('nama_jenis').value,
     kualitas: document.getElementById('kualitas').value,
+    default_yield_rate: document.getElementById('default_yield_rate').value,
     keterangan: document.getElementById('keterangan').value,
   };
   const req = id ? axios.put(`/api/jenis-beras/${id}`, payload) : axios.post('/api/jenis-beras', payload);
@@ -101,6 +108,9 @@ document.getElementById('form-beras').addEventListener('submit', function(e) {
     document.getElementById('alert-box').innerHTML = `<div class="p-3 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-sm">${res.data.message}</div>`;
     resetForm();
     muatBeras();
+    if (window.eleuitNotifySync) {
+      window.eleuitNotifySync('varieties');
+    }
   }).catch(err => {
     document.getElementById('alert-box').innerHTML = `<div class="p-3 rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm">${err.response?.data?.message || 'Gagal menyimpan.'}</div>`;
   });
@@ -112,6 +122,7 @@ function editBeras(b) {
   document.getElementById('kode_jenis').value = b.kode_jenis;
   document.getElementById('nama_jenis').value = b.nama_jenis;
   document.getElementById('kualitas').value = b.kualitas;
+  document.getElementById('default_yield_rate').value = b.default_yield_rate || 0.64;
   document.getElementById('keterangan').value = b.keterangan || '';
 }
 
@@ -120,6 +131,9 @@ function hapusBeras(id) {
   axios.delete(`/api/jenis-beras/${id}`).then(res => {
     document.getElementById('alert-box').innerHTML = `<div class="p-3 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-sm">${res.data.message}</div>`;
     muatBeras();
+    if (window.eleuitNotifySync) {
+      window.eleuitNotifySync('varieties');
+    }
   }).catch(err => {
     document.getElementById('alert-box').innerHTML = `<div class="p-3 rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm">${err.response?.data?.message || 'Gagal menghapus.'}</div>`;
   });
@@ -129,8 +143,12 @@ function resetForm() {
   document.getElementById('form-title').innerText = 'Tambah Jenis Beras';
   document.getElementById('form-beras').reset();
   document.getElementById('beras_id').value = '';
+  document.getElementById('default_yield_rate').value = '0.64';
 }
 
 document.addEventListener('DOMContentLoaded', muatBeras);
+if (window.eleuitRegisterRefresh) {
+  window.eleuitRegisterRefresh(muatBeras);
+}
 </script>
 @endpush

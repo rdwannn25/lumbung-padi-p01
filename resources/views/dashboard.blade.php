@@ -42,7 +42,7 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Total Gabah Disetorkan</h2>
           <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">grass</span>
         </header>
-        <p id="petani-total-gabah" class="font-headline text-headline-lg text-on-surface tabular-nums">1.250 Kg</p>
+        <p id="petani-total-gabah" class="font-headline text-headline-lg text-on-surface tabular-nums">0 Kg</p>
         <span class="font-body text-body-sm text-primary">Musim Tanam 2026</span>
       </article>
 
@@ -51,8 +51,8 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Saldo Hak Beras</h2>
           <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">rice_bowl</span>
         </header>
-        <p id="petani-saldo-beras" class="font-headline text-headline-lg text-on-surface tabular-nums">640 Kg</p>
-        <span class="font-body text-body-sm text-on-surface-variant">Rendemen rata-rata 64%</span>
+        <p id="petani-saldo-beras" class="font-headline text-headline-lg text-on-surface tabular-nums">0 Kg</p>
+        <span id="petani-rendemen-text" class="font-body text-body-sm text-on-surface-variant">Rendemen rata-rata 64%</span>
       </article>
 
       <article class="bg-surface text-on-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 h-full">
@@ -60,8 +60,8 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Beras Sudah Diambil</h2>
           <span class="material-symbols-outlined text-tertiary text-title-lg" aria-hidden="true">shopping_bag</span>
         </header>
-        <p class="font-headline text-headline-lg text-on-surface tabular-nums">160 Kg</p>
-        <span class="font-body text-body-sm text-on-surface-variant">3 kali penarikan keluarga</span>
+        <p id="petani-beras-diambil" class="font-headline text-headline-lg text-on-surface tabular-nums">0 Kg</p>
+        <span id="petani-penarikan-count" class="font-body text-body-sm text-on-surface-variant">0 kali penarikan keluarga</span>
       </article>
 
       <article class="bg-surface text-on-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 h-full">
@@ -69,8 +69,8 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Status Setoran Terakhir</h2>
           <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">verified</span>
         </header>
-        <p class="font-headline text-headline-sm text-primary">Terverifikasi</p>
-        <span class="font-body text-body-sm text-on-surface-variant">Gudang Utama Lumbung</span>
+        <p id="petani-status-terakhir" class="font-headline text-headline-sm text-primary">-</p>
+        <span id="petani-status-gudang" class="font-body text-body-sm text-on-surface-variant">Memuat data...</span>
       </article>
     </section>
 
@@ -94,14 +94,12 @@
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Varietas Padi</span>
             <select id="petani_varietas" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
-              <option value="Ciherang (GKP)">Ciherang — Gabah Kering Panen</option>
-              <option value="IR64 (GKG)">IR64 — Gabah Kering Giling</option>
-              <option value="Inpari 32 (Premium)">Inpari 32 — Premium</option>
+              <option value="">Memuat varietas...</option>
             </select>
           </label>
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Perkiraan Berat Gabah (Kg)</span>
-            <input type="number" id="petani_berat" min="10" step="1" placeholder="Contoh: 250" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-mono text-mono-md">
+            <input type="number" id="petani_berat" min="10" step="0.1" placeholder="Contoh: 250" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-mono text-mono-md">
           </label>
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-md text-on-surface">Catatan Lokasi Lahan</span>
@@ -130,26 +128,8 @@
               </tr>
             </thead>
             <tbody id="tabel-riwayat-petani" class="divide-y divide-outline-variant">
-              <tr class="hover:bg-surface-container-low">
-                <td class="px-5 py-4 font-mono text-mono-md text-on-surface whitespace-nowrap">2026-12-08</td>
-                <td class="px-5 py-4 font-body text-body-md text-on-surface font-medium">Inpari 32 (Premium)</td>
-                <td class="px-5 py-4 text-right font-mono text-mono-md text-on-surface tabular-nums">500 Kg</td>
-                <td class="px-5 py-4 text-right font-mono text-mono-md text-primary font-semibold tabular-nums">325 Kg</td>
-                <td class="px-5 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Selesai Digiling</span></td>
-              </tr>
-              <tr class="hover:bg-surface-container-low">
-                <td class="px-5 py-4 font-mono text-mono-md text-on-surface whitespace-nowrap">2026-11-19</td>
-                <td class="px-5 py-4 font-body text-body-md text-on-surface font-medium">Ciherang (GKP)</td>
-                <td class="px-5 py-4 text-right font-mono text-mono-md text-on-surface tabular-nums">450 Kg</td>
-                <td class="px-5 py-4 text-right font-mono text-mono-md text-primary font-semibold tabular-nums">285 Kg</td>
-                <td class="px-5 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Selesai Digiling</span></td>
-              </tr>
-              <tr class="hover:bg-surface-container-low">
-                <td class="px-5 py-4 font-mono text-mono-md text-on-surface whitespace-nowrap">2026-10-27</td>
-                <td class="px-5 py-4 font-body text-body-md text-on-surface font-medium">IR64 (GKG)</td>
-                <td class="px-5 py-4 text-right font-mono text-mono-md text-on-surface tabular-nums">300 Kg</td>
-                <td class="px-5 py-4 text-right font-mono text-mono-md text-primary font-semibold tabular-nums">190 Kg</td>
-                <td class="px-5 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Selesai Digiling</span></td>
+              <tr>
+                <td colspan="5" class="px-5 py-6 text-center font-body text-body-md text-on-surface-variant">Memuat riwayat setoran...</td>
               </tr>
             </tbody>
           </table>
@@ -280,8 +260,8 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Total Cadangan Beras Desa</h2>
           <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">warehouse</span>
         </header>
-        <p id="ind-total-stok" class="font-headline text-headline-lg text-on-surface tabular-nums">8.200 Kg</p>
-        <span class="font-body text-body-sm text-primary">Status Ketahanan: Aman (4,5 Bulan)</span>
+        <p id="ind-total-stok" class="font-headline text-headline-lg text-on-surface tabular-nums">0 Kg</p>
+        <span id="ind-ketahanan-subtitle" class="font-body text-body-sm text-primary">Memuat status ketahanan...</span>
       </article>
 
       <article class="bg-surface text-on-surface border border-outline-variant border-t-4 border-t-secondary rounded-md p-5 flex flex-col justify-between gap-3 h-full">
@@ -289,8 +269,8 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Petani Mitra Terdaftar</h2>
           <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">agriculture</span>
         </header>
-        <p class="font-headline text-headline-lg text-on-surface tabular-nums">148 Petani</p>
-        <span class="font-body text-body-sm text-on-surface-variant">Tersebar di 4 Kelompok Tani</span>
+        <p id="ind-petani-count" class="font-headline text-headline-lg text-on-surface tabular-nums">0 Petani</p>
+        <span id="ind-poktan-subtitle" class="font-body text-body-sm text-on-surface-variant">Memuat kelompok tani...</span>
       </article>
 
       <article class="bg-surface text-on-surface border border-outline-variant border-t-4 border-t-tertiary rounded-md p-5 flex flex-col justify-between gap-3 h-full">
@@ -298,8 +278,8 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Total Penyaluran Warga</h2>
           <span class="material-symbols-outlined text-tertiary text-title-lg" aria-hidden="true">volunteer_activism</span>
         </header>
-        <p id="ind-keluar" class="font-headline text-headline-lg text-on-surface tabular-nums">3.450 Kg</p>
-        <span class="font-body text-body-sm text-on-surface-variant">230 Kepala Keluarga Penerima</span>
+        <p id="ind-penyaluran-warga" class="font-headline text-headline-lg text-on-surface tabular-nums">0 Kg</p>
+        <span id="ind-kk-subtitle" class="font-body text-body-sm text-on-surface-variant">0 Kepala Keluarga Penerima</span>
       </article>
 
       <article class="bg-surface text-on-surface border border-outline-variant border-t-4 border-t-error rounded-md p-5 flex flex-col justify-between gap-3 h-full">
@@ -307,8 +287,9 @@
           <h2 class="font-body text-body-md text-on-surface-variant">Gudang Perlu Perhatian</h2>
           <span class="material-symbols-outlined text-error text-title-lg" aria-hidden="true">warning</span>
         </header>
-        <p id="ind-gudang-kritis" class="font-headline text-headline-lg text-error tabular-nums">0 Gudang</p>
+        <p id="ind-gudang-kritis" class="font-headline text-headline-lg text-error tabular-nums">0 dari 0 Gudang</p>
         <span id="ind-masuk" class="hidden">0 Kg</span>
+        <span id="ind-keluar" class="hidden">0 Kg</span>
         <span class="font-body text-body-sm text-on-surface-variant">Pemantauan batas stok minimum</span>
       </article>
     </section>
@@ -353,27 +334,9 @@
               <th class="px-6 py-3.5 text-on-surface-variant font-label text-label-md">Status Laporan</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-outline-variant">
-            <tr class="hover:bg-surface-container-low">
-              <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">Dusun Krajan</td>
-              <td class="px-6 py-4 font-body text-body-md text-on-surface-variant">Kadus Hendra Wijaya</td>
-              <td class="px-6 py-4 text-right font-mono text-mono-md tabular-nums">75 KK</td>
-              <td class="px-6 py-4 text-right font-mono text-mono-md font-semibold tabular-nums">1.125 Kg</td>
-              <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Terverifikasi</span></td>
-            </tr>
-            <tr class="hover:bg-surface-container-low">
-              <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">Dusun Sawah Indah</td>
-              <td class="px-6 py-4 font-body text-body-md text-on-surface-variant">Kadus Slamet Riyadi</td>
-              <td class="px-6 py-4 text-right font-mono text-mono-md tabular-nums">85 KK</td>
-              <td class="px-6 py-4 text-right font-mono text-mono-md font-semibold tabular-nums">1.275 Kg</td>
-              <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Terverifikasi</span></td>
-            </tr>
-            <tr class="hover:bg-surface-container-low">
-              <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">Dusun Mekar Sari</td>
-              <td class="px-6 py-4 font-body text-body-md text-on-surface-variant">Kadus Wahyu Pratama</td>
-              <td class="px-6 py-4 text-right font-mono text-mono-md tabular-nums">70 KK</td>
-              <td class="px-6 py-4 text-right font-mono text-mono-md font-semibold tabular-nums">1.050 Kg</td>
-              <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Proses Penyaluran</span></td>
+          <tbody id="tabel-distribusi-dusun" class="divide-y divide-outline-variant">
+            <tr>
+              <td colspan="5" class="px-6 py-6 text-center font-body text-body-md text-on-surface-variant">Memuat data distribusi dusun...</td>
             </tr>
           </tbody>
         </table>
@@ -385,48 +348,144 @@
 
 @push('scripts')
 <script>
-// Logika Interaktif Form Setoran Petani
+function formatKg(val) {
+  return Number(val || 0).toLocaleString('id-ID') + ' Kg';
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text ?? '';
+  return div.innerHTML;
+}
+
+// =========================================================================
+// 1. LOGIKA DASHBOARD PETANI MITRA (Single Source of Truth via /api/setoran-gabah)
+// =========================================================================
 const formPetani = document.getElementById('form-petani-setor');
-if (formPetani) {
-  let totalGabah = 1250;
-  let saldoBeras = 640;
 
-  formPetani.addEventListener('submit', function(e) {
-    e.preventDefault();
-    const tgl = document.getElementById('petani_tanggal').value;
-    const varietas = document.getElementById('petani_varietas').value;
-    const berat = parseFloat(document.getElementById('petani_berat').value) || 0;
-    const estimasiBeras = Math.round(berat * 0.64);
+function renderPetaniDashboard(payload) {
+  const metrics = payload.farmer_metrics || {};
+  const deposits = payload.data || [];
+  const varieties = payload.varieties || [];
 
-    totalGabah += berat;
-    saldoBeras += estimasiBeras;
+  document.getElementById('petani-total-gabah').innerText = formatKg(metrics.total_gabah_kg);
+  document.getElementById('petani-saldo-beras').innerText = formatKg(metrics.rice_balance_kg);
+  document.getElementById('petani-rendemen-text').innerText = `Rendemen rata-rata ${Number(metrics.average_yield_pct || 64).toLocaleString('id-ID')}%`;
+  document.getElementById('petani-beras-diambil').innerText = formatKg(metrics.total_rice_withdrawn_kg);
+  document.getElementById('petani-penarikan-count').innerText = `${metrics.withdrawal_count || 0} kali penarikan keluarga`;
 
-    document.getElementById('petani-total-gabah').innerText = totalGabah.toLocaleString('id-ID') + ' Kg';
-    document.getElementById('petani-saldo-beras').innerText = saldoBeras.toLocaleString('id-ID') + ' Kg';
+  const statusEl = document.getElementById('petani-status-terakhir');
+  statusEl.innerText = metrics.last_deposit_status || '-';
+  statusEl.className = 'font-headline text-headline-sm ' + (
+    metrics.last_deposit_code === 'pending'
+      ? 'text-secondary'
+      : metrics.last_deposit_code === 'rejected'
+        ? 'text-error'
+        : 'text-primary'
+  );
+  document.getElementById('petani-status-gudang').innerText = metrics.last_deposit_subtitle || '-';
 
-    const tbody = document.getElementById('tabel-riwayat-petani');
-    const row = `
-      <tr class="bg-primary-container/25 hover:bg-surface-container-low">
-        <td class="px-5 py-4 font-mono text-mono-md text-on-surface whitespace-nowrap">${tgl}</td>
-        <td class="px-5 py-4 font-body text-body-md text-on-surface font-medium">${varietas}</td>
-        <td class="px-5 py-4 text-right font-mono text-mono-md text-on-surface tabular-nums">${berat} Kg</td>
-        <td class="px-5 py-4 text-right font-mono text-mono-md text-primary font-semibold tabular-nums">~${estimasiBeras} Kg</td>
-        <td class="px-5 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Menunggu Timbang</span></td>
+  const selectVarietas = document.getElementById('petani_varietas');
+  if (selectVarietas && varieties.length > 0) {
+    const prevValue = selectVarietas.value;
+    selectVarietas.innerHTML = '';
+    varieties.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = `${v.nama_jenis} (${v.kualitas})`;
+      selectVarietas.appendChild(opt);
+    });
+    if (prevValue && Array.from(selectVarietas.options).some(o => o.value === prevValue)) {
+      selectVarietas.value = prevValue;
+    }
+  }
+
+  const tbody = document.getElementById('tabel-riwayat-petani');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  if (deposits.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-6 text-center font-body text-body-md text-on-surface-variant">Belum ada riwayat setoran gabah.</td></tr>';
+    return;
+  }
+
+  deposits.forEach(d => {
+    const gabahKg = d.status === 'Selesai Digiling' && d.actual_gabah_kg !== null ? d.actual_gabah_kg : d.estimated_gabah_kg;
+    const hasilBerasHtml = d.status === 'Selesai Digiling' && d.rice_yield_kg !== null
+      ? formatKg(d.rice_yield_kg)
+      : '<span class="text-on-surface-variant">-</span>';
+
+    let badgeHtml = '<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Selesai Digiling</span>';
+    if (d.status === 'Menunggu Verifikasi') {
+      badgeHtml = '<span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Menunggu Verifikasi</span>';
+    } else if (d.status === 'Ditolak') {
+      badgeHtml = '<span class="inline-flex items-center px-3 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-md">Ditolak</span>';
+    }
+
+    const rowBg = d.status === 'Menunggu Verifikasi' ? 'bg-secondary-container/20 hover:bg-surface-container-low' : 'hover:bg-surface-container-low';
+
+    tbody.innerHTML += `
+      <tr class="${rowBg}">
+        <td class="px-5 py-4 font-mono text-mono-md text-on-surface whitespace-nowrap">${escapeHtml(d.deposit_date)}</td>
+        <td class="px-5 py-4 font-body text-body-md text-on-surface font-medium">${escapeHtml(d.jenis_beras?.nama_jenis || '-')}</td>
+        <td class="px-5 py-4 text-right font-mono text-mono-md text-on-surface tabular-nums">${formatKg(gabahKg)}</td>
+        <td class="px-5 py-4 text-right font-mono text-mono-md text-primary font-semibold tabular-nums">${hasilBerasHtml}</td>
+        <td class="px-5 py-4">${badgeHtml}</td>
       </tr>
     `;
-    tbody.insertAdjacentHTML('afterbegin', row);
-
-    document.getElementById('alert-petani').innerHTML = `
-      <div class="p-3 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-sm">
-        Jadwal setoran ${berat} Kg (${varietas}) berhasil dicatat. Silakan bawa gabah ke Gudang Lumbung.
-      </div>
-    `;
-    formPetani.reset();
-    document.getElementById('petani_tanggal').value = new Date().toISOString().split('T')[0];
   });
 }
 
-// Logika Rekap Gudang (Untuk Pengurus Lumbung & Admin Desa)
+function muatDashboardPetani() {
+  if (!formPetani) return;
+  axios.get('/api/setoran-gabah').then(res => {
+    renderPetaniDashboard(res.data);
+  });
+}
+
+if (formPetani) {
+  formPetani.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const payload = {
+      deposit_date: document.getElementById('petani_tanggal').value,
+      jenis_beras_id: document.getElementById('petani_varietas').value,
+      estimated_gabah_kg: document.getElementById('petani_berat').value,
+      land_location_note: document.getElementById('petani_catatan').value,
+    };
+
+    axios.post('/api/setoran-gabah', payload)
+      .then(res => {
+        document.getElementById('alert-petani').innerHTML = `
+          <div class="p-3 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-sm">
+            ${escapeHtml(res.data.message)}
+          </div>
+        `;
+        formPetani.reset();
+        document.getElementById('petani_tanggal').value = new Date().toISOString().split('T')[0];
+        muatDashboardPetani();
+        if (window.eleuitNotifySync) {
+          window.eleuitNotifySync('deposits');
+        }
+      })
+      .catch(err => {
+        const msg = err.response?.data?.message || 'Gagal mengajukan jadwal setoran.';
+        document.getElementById('alert-petani').innerHTML = `
+          <div class="p-3 rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm">
+            ${escapeHtml(msg)}
+          </div>
+        `;
+      });
+  });
+
+  document.addEventListener('DOMContentLoaded', muatDashboardPetani);
+  if (window.eleuitRegisterRefresh) {
+    window.eleuitRegisterRefresh(muatDashboardPetani);
+  }
+}
+
+// =========================================================================
+// 2. LOGIKA REKAP TERPADU (Pengurus Lumbung & Admin Desa - 100% Identik)
+// =========================================================================
 function muatRekap() {
   const tabelRekap = document.getElementById('tabel-rekap');
   if (!tabelRekap) return;
@@ -437,59 +496,108 @@ function muatRekap() {
   axios.get('/api/rekap', { params: { tanggal_awal: tglAwal, tanggal_akhir: tglAkhir } })
     .then(res => {
       const ind = res.data.indikator;
-      document.getElementById('ind-total-stok').innerText = ind.total_sisa_stok_kg + ' Kg';
-      document.getElementById('ind-gudang-kritis').innerText = ind.jumlah_gudang_kritis + ' dari ' + ind.total_gudang + ' Gudang';
-      document.getElementById('ind-masuk').innerText = ind.total_penerimaan_kg + ' Kg';
-      document.getElementById('ind-keluar').innerText = ind.total_penyaluran_kg + ' Kg';
+
+      const elTotalStok = document.getElementById('ind-total-stok');
+      if (elTotalStok) elTotalStok.innerText = formatKg(ind.total_sisa_stok_kg);
+
+      const elGudangKritis = document.getElementById('ind-gudang-kritis');
+      if (elGudangKritis) elGudangKritis.innerText = `${ind.jumlah_gudang_kritis} dari ${ind.total_gudang} Gudang`;
+
+      const elMasuk = document.getElementById('ind-masuk');
+      if (elMasuk) elMasuk.innerText = formatKg(ind.total_penerimaan_kg);
+
+      const elKeluar = document.getElementById('ind-keluar');
+      if (elKeluar) elKeluar.innerText = formatKg(ind.total_penyaluran_kg);
+
+      const elKetahanan = document.getElementById('ind-ketahanan-subtitle');
+      if (elKetahanan) {
+        elKetahanan.innerText = `Status Ketahanan: ${ind.ketahanan_status} (${Number(ind.ketahanan_bulan || 0).toLocaleString('id-ID')} Bulan)`;
+      }
+
+      const elPetaniCount = document.getElementById('ind-petani-count');
+      if (elPetaniCount) elPetaniCount.innerText = `${Number(ind.registered_farmers_count || 0).toLocaleString('id-ID')} Petani`;
+
+      const elPoktan = document.getElementById('ind-poktan-subtitle');
+      if (elPoktan) elPoktan.innerText = `Tersebar di ${ind.poktan_count || 0} Kelompok Tani`;
+
+      const elPenyaluranWarga = document.getElementById('ind-penyaluran-warga');
+      if (elPenyaluranWarga) elPenyaluranWarga.innerText = formatKg(ind.total_penyaluran_warga_kg);
+
+      const elKk = document.getElementById('ind-kk-subtitle');
+      if (elKk) elKk.innerText = `${Number(ind.total_kk_penerima || 0).toLocaleString('id-ID')} Kepala Keluarga Penerima`;
 
       tabelRekap.innerHTML = '';
-      res.data.rekap_gudang.forEach(g => {
-        const badge = g.di_bawah_minimum
-          ? '<span class="inline-flex items-center px-3 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-md">PERINGATAN (&lt; Min)</span>'
-          : '<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Aman</span>';
-        const rowClass = g.di_bawah_minimum ? 'bg-error-container/30' : 'hover:bg-surface-container-low';
+      if (res.data.rekap_gudang.length === 0) {
+        tabelRekap.innerHTML = '<tr><td colspan="8" class="px-6 py-6 text-center font-body text-body-md text-on-surface-variant">Belum ada data gudang.</td></tr>';
+      } else {
+        res.data.rekap_gudang.forEach(g => {
+          const badge = g.di_bawah_minimum
+            ? '<span class="inline-flex items-center px-3 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-md">Perlu Perhatian (&lt; Min)</span>'
+            : '<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Aman</span>';
+          const rowClass = g.di_bawah_minimum ? 'bg-error-container/30' : 'hover:bg-surface-container-low';
 
-        tabelRekap.innerHTML += `
-          <tr class="${rowClass} transition-colors duration-state-change">
-            <td class="px-6 py-4 font-mono text-mono-md text-on-surface whitespace-nowrap">${g.kode_gudang}</td>
-            <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">${g.nama_gudang}</td>
-            <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap">${g.stok_awal} Kg</td>
-            <td class="px-6 py-4 text-right font-mono text-mono-md text-primary tabular-nums whitespace-nowrap">+${g.total_masuk_periode} Kg</td>
-            <td class="px-6 py-4 text-right font-mono text-mono-md text-secondary tabular-nums whitespace-nowrap">-${g.total_keluar_periode} Kg</td>
-            <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface font-bold tabular-nums whitespace-nowrap">${g.sisa_stok} Kg</td>
-            <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">${g.batas_minimum} Kg</td>
-            <td class="px-6 py-4 whitespace-nowrap">${badge}</td>
-          </tr>
-        `;
-      });
-    })
-    .catch(() => {
-      // Data bawaan jika API belum terisi
-      tabelRekap.innerHTML = `
-        <tr class="hover:bg-surface-container-low">
-          <td class="px-6 py-4 font-mono text-mono-md text-on-surface">GDG-01</td>
-          <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">Gudang Utama Balai Desa</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md tabular-nums">5.000 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md text-primary tabular-nums">+1.450 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md text-secondary tabular-nums">-1.200 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md font-bold tabular-nums">5.250 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface-variant tabular-nums">1.000 Kg</td>
-          <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Aman</span></td>
-        </tr>
-        <tr class="hover:bg-surface-container-low">
-          <td class="px-6 py-4 font-mono text-mono-md text-on-surface">GDG-02</td>
-          <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">Gudang Cadangan Dusun Selatan</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md tabular-nums">3.200 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md text-primary tabular-nums">+600 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md text-secondary tabular-nums">-850 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md font-bold tabular-nums">2.950 Kg</td>
-          <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface-variant tabular-nums">800 Kg</td>
-          <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Aman</span></td>
-        </tr>
-      `;
+          tabelRekap.innerHTML += `
+            <tr class="${rowClass} transition-colors duration-state-change">
+              <td class="px-6 py-4 font-mono text-mono-md text-on-surface whitespace-nowrap">${escapeHtml(g.kode_gudang)}</td>
+              <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">${escapeHtml(g.nama_gudang)}</td>
+              <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface tabular-nums whitespace-nowrap">${formatKg(g.stok_awal)}</td>
+              <td class="px-6 py-4 text-right font-mono text-mono-md text-primary tabular-nums whitespace-nowrap">+${formatKg(g.total_masuk_periode)}</td>
+              <td class="px-6 py-4 text-right font-mono text-mono-md text-secondary tabular-nums whitespace-nowrap">-${formatKg(g.total_keluar_periode)}</td>
+              <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface font-bold tabular-nums whitespace-nowrap">${formatKg(g.sisa_stok)}</td>
+              <td class="px-6 py-4 text-right font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">${formatKg(g.batas_minimum)}</td>
+              <td class="px-6 py-4 whitespace-nowrap">${badge}</td>
+            </tr>
+          `;
+        });
+      }
+
+      const tabelDusun = document.getElementById('tabel-distribusi-dusun');
+      if (tabelDusun) {
+        const dusuns = res.data.dusun_distributions || [];
+        tabelDusun.innerHTML = '';
+        if (dusuns.length === 0) {
+          tabelDusun.innerHTML = '<tr><td colspan="5" class="px-6 py-6 text-center font-body text-body-md text-on-surface-variant">Belum ada data distribusi dusun.</td></tr>';
+        } else {
+          dusuns.forEach(d => {
+            const nextStatus = d.report_status === 'Terverifikasi' ? 'Proses Penyaluran' : 'Terverifikasi';
+            const badgeClass = d.report_status === 'Terverifikasi'
+              ? 'bg-primary-container text-on-primary-container'
+              : 'bg-secondary-container text-on-secondary-container';
+
+            tabelDusun.innerHTML += `
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-6 py-4 font-body text-body-md text-on-surface font-medium">${escapeHtml(d.dusun_name)}</td>
+                <td class="px-6 py-4 font-body text-body-md text-on-surface-variant">${escapeHtml(d.coordinator_name)}</td>
+                <td class="px-6 py-4 text-right font-mono text-mono-md tabular-nums">${Number(d.kk_count).toLocaleString('id-ID')} KK</td>
+                <td class="px-6 py-4 text-right font-mono text-mono-md font-semibold tabular-nums">${formatKg(d.distributed_kg)}</td>
+                <td class="px-6 py-4">
+                  <button type="button" onclick="ubahStatusDusun(${d.id}, '${nextStatus}')" title="Klik untuk ubah status verifikasi"
+                    class="inline-flex items-center px-3 py-1 rounded-full ${badgeClass} font-label text-label-md transition-opacity hover:opacity-80">
+                    ${escapeHtml(d.report_status)}
+                  </button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      }
     });
 }
 
-document.addEventListener('DOMContentLoaded', muatRekap);
+function ubahStatusDusun(id, reportStatus) {
+  axios.put(`/api/dusun/${id}/status`, { report_status: reportStatus }).then(() => {
+    muatRekap();
+    if (window.eleuitNotifySync) {
+      window.eleuitNotifySync('dusun');
+    }
+  });
+}
+
+if (document.getElementById('tabel-rekap')) {
+  document.addEventListener('DOMContentLoaded', muatRekap);
+  if (window.eleuitRegisterRefresh) {
+    window.eleuitRegisterRefresh(muatRekap);
+  }
+}
 </script>
 @endpush
