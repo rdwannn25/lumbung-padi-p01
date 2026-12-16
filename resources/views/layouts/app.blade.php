@@ -104,13 +104,25 @@ globalThis.tailwind.config = {
       </span>
       <span class="font-headline text-title-md text-on-surface">e-Leuit</span>
     </div>
-    <form action="{{ route('logout') }}" method="POST">
-      @csrf
-      <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT border border-outline-variant text-on-surface-variant font-label text-label-md">
-        <span class="material-symbols-outlined text-title-sm">logout</span>
-        <span>Keluar</span>
-      </button>
-    </form>
+    <div class="flex items-center gap-2">
+      @if(app()->environment('local'))
+        <form action="{{ route('demo.switch_role') }}" method="POST">
+          @csrf
+          <select name="role" onchange="this.form.submit()" aria-label="Ganti Peran Demo" class="px-2.5 py-1.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low text-on-surface font-body text-body-sm">
+            <option value="petani" {{ $role === 'petani' ? 'selected' : '' }}>Petani</option>
+            <option value="pengurus_lumbung" {{ in_array($role, ['pengurus_lumbung', 'petugas']) ? 'selected' : '' }}>Pengurus</option>
+            <option value="admin_desa" {{ in_array($role, ['admin_desa', 'pimpinan']) ? 'selected' : '' }}>Admin</option>
+          </select>
+        </form>
+      @endif
+      <form action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT border border-outline-variant text-on-surface-variant font-label text-label-md">
+          <span class="material-symbols-outlined text-title-sm">logout</span>
+          <span>Keluar</span>
+        </button>
+      </form>
+    </div>
   </header>
 
   <!-- Desktop Sidebar -->
@@ -160,7 +172,8 @@ globalThis.tailwind.config = {
           </a>
           <a href="{{ route('transaksi.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT {{ request()->routeIs('transaksi.*') ? 'bg-primary-container text-primary' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }} font-label text-label-lg transition-colors duration-state-change">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_shipping</span>
-            <span>Transaksi Beras</span>
+            <span class="flex-1">Transaksi Beras</span>
+            <span id="sidebar-queue-badge" class="hidden px-2 py-0.5 rounded-full bg-error text-on-error font-mono text-[11px] font-bold tabular-nums">0</span>
           </a>
         @else
           <a href="#rekap-ketahanan-desa" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
@@ -200,6 +213,20 @@ globalThis.tailwind.config = {
           <span class="font-body text-body-sm text-on-surface-variant truncate">{{ auth()->user()->kelompok_tani ?? 'Lumbung Padi Desa' }}</span>
         </div>
       </div>
+      @if(app()->environment('local'))
+        <form action="{{ route('demo.switch_role') }}" method="POST" class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/70">
+          @csrf
+          <label for="demo-role-select" class="font-label text-label-sm text-on-surface-variant">Ganti Peran Demo</label>
+          <div class="flex items-center gap-1.5">
+            <select id="demo-role-select" name="role" onchange="this.form.submit()" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low text-on-surface font-body text-body-sm focus:border-primary focus:outline-none">
+              <option value="petani" {{ $role === 'petani' ? 'selected' : '' }}>Petani Mitra</option>
+              <option value="pengurus_lumbung" {{ in_array($role, ['pengurus_lumbung', 'petugas']) ? 'selected' : '' }}>Pengurus Lumbung</option>
+              <option value="admin_desa" {{ in_array($role, ['admin_desa', 'pimpinan']) ? 'selected' : '' }}>Admin Desa</option>
+            </select>
+          </div>
+        </form>
+      @endif
+
       <form action="{{ route('logout') }}" method="POST">
         @csrf
         <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-DEFAULT border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
@@ -283,6 +310,19 @@ globalThis.tailwind.config = {
           triggerRefreshes();
         }
       }, 5000);
+
+      function updateSidebarQueueBadge() {
+        const badge = document.getElementById('sidebar-queue-badge');
+        if (!badge || !token) return;
+        axios.get('/api/rekap').then(function (res) {
+          const total = Number(res.data?.indikator?.pending_queue_total || 0);
+          badge.textContent = String(total);
+          badge.classList.toggle('hidden', total <= 0);
+        }).catch(function () {});
+      }
+
+      document.addEventListener('DOMContentLoaded', updateSidebarQueueBadge);
+      window.eleuitRegisterRefresh(updateSidebarQueueBadge);
     })();
   </script>
   @stack('scripts')

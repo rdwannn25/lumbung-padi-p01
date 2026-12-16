@@ -2,8 +2,41 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --color-emerald-brand: #15803D;
+    --color-emerald-dark: #166534;
+    --color-emerald-soft: #DCFCE7;
+    --color-cream: #FAF8F2;
+    --color-sand: #F5F2EA;
+    --color-amber-harvest: #D97706;
+    --color-amber-deep: #B45309;
+    --color-terracotta: #9A3412;
+    --color-slate-navy: #0F172A;
+    --color-slate-deep: #16222F;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+}
+
+[hidden] {
+    display: none !important;
 }

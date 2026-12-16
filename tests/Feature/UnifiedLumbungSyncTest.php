@@ -50,10 +50,15 @@ class UnifiedLumbungSyncTest extends TestCase
         $rekapResponse->assertJsonPath('indikator.total_gudang', 2);
         $rekapResponse->assertJsonPath('indikator.jumlah_gudang_kritis', 0);
         $rekapResponse->assertJsonPath('indikator.total_sisa_stok_kg', 300);
-        $rekapResponse->assertJsonPath('indikator.total_penerimaan_kg', 0);
-        $rekapResponse->assertJsonPath('indikator.total_penyaluran_kg', 0);
-        $rekapResponse->assertJsonPath('indikator.total_penyaluran_warga_kg', 0);
+        $rekapResponse->assertJsonPath('indikator.total_penerimaan_kg', 120);
+        $rekapResponse->assertJsonPath('indikator.total_penyaluran_kg', 120);
+        $rekapResponse->assertJsonPath('indikator.total_penyaluran_warga_kg', 120);
+        $rekapResponse->assertJsonPath('indikator.registered_farmers_count', 5);
+        $rekapResponse->assertJsonPath('indikator.poktan_count', 4);
         $rekapResponse->assertJsonPath('indikator.total_kk_penerima', 230);
+        $rekapResponse->assertJsonPath('dusun_distributions.0.distributed_kg', 40);
+        $rekapResponse->assertJsonPath('dusun_distributions.1.distributed_kg', 45);
+        $rekapResponse->assertJsonPath('dusun_distributions.2.distributed_kg', 35);
     }
 
     public function test_farmer_deposit_and_milling_synchronizes_all_three_roles(): void
@@ -107,9 +112,9 @@ class UnifiedLumbungSyncTest extends TestCase
             ->assertOk();
 
         $rekap->assertJsonPath('indikator.total_sisa_stok_kg', 460);
-        $rekap->assertJsonPath('indikator.total_penerimaan_kg', 160);
+        $rekap->assertJsonPath('indikator.total_penerimaan_kg', 280);
         $rekap->assertJsonPath('rekap_gudang.0.sisa_stok', 260);
-        $rekap->assertJsonPath('rekap_gudang.0.total_masuk_periode', 160);
+        $rekap->assertJsonPath('rekap_gudang.0.total_masuk_periode', 280);
     }
 
     public function test_farmer_withdrawal_and_citizen_distribution_enforce_limits_and_minimum_threshold(): void
@@ -179,22 +184,113 @@ class UnifiedLumbungSyncTest extends TestCase
             ->assertOk();
 
         $rekap->assertJsonPath('indikator.total_sisa_stok_kg', 235);
-        $rekap->assertJsonPath('indikator.total_penyaluran_kg', 65);
-        $rekap->assertJsonPath('indikator.total_penyaluran_warga_kg', 25);
+        $rekap->assertJsonPath('indikator.total_penyaluran_kg', 185);
+        $rekap->assertJsonPath('indikator.total_penyaluran_warga_kg', 145);
         $rekap->assertJsonPath('indikator.jumlah_gudang_kritis', 1);
         $rekap->assertJsonPath('rekap_gudang.0.sisa_stok', 35);
         $rekap->assertJsonPath('rekap_gudang.0.di_bawah_minimum', true);
         $rekap->assertJsonPath('rekap_gudang.0.status_stok', 'Perlu Perhatian');
-        $rekap->assertJsonPath('dusun_distributions.0.distributed_kg', 25);
+        $rekap->assertJsonPath('dusun_distributions.0.distributed_kg', 65);
 
         // Date filter excludes future/non-matching range while keeping current sisa_stok intact
         $filtered = $this->withToken($this->admin->api_token)
-            ->getJson('/api/rekap?tanggal_awal=2026-12-01&tanggal_akhir=2026-12-10')
+            ->getJson('/api/rekap?tanggal_awal=2026-12-01&tanggal_akhir=2026-12-08')
             ->assertOk();
 
         $filtered->assertJsonPath('indikator.total_penyaluran_kg', 0);
         $filtered->assertJsonPath('indikator.total_penyaluran_warga_kg', 0);
         $filtered->assertJsonPath('indikator.total_sisa_stok_kg', 235);
+    }
+
+    public function test_two_way_farmer_withdrawal_request_and_receipt_endpoints(): void
+    {
+        $gdg02 = Gudang::where('kode_gudang', 'GDG-02')->firstOrFail();
+        $variety = JenisBeras::where('kode_jenis', 'BRS-01')->firstOrFail();
+
+        // Reject exceeding farmer balance (640 Kg)
+        $this->withToken($this->petani->api_token)
+            ->postJson('/api/penarikan-beras', [
+                'requested_kg' => 700,
+                'warehouse_id' => $gdg02->id,
+                'notes' => 'Melebihi saldo',
+            ])
+            ->assertStatus(422);
+
+        // Farmer submits valid 30 Kg withdrawal request
+        $reqRes = $this->withToken($this->petani->api_token)
+            ->postJson('/api/penarikan-beras', [
+                'requested_kg' => 30,
+                'warehouse_id' => $gdg02->id,
+                'notes' => 'Kebutuhan konsumsi keluarga',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'Menunggu Persetujuan');
+
+        $requestId = $reqRes->json('data.id');
+
+        // Pengurus sees pending queue badge count = 1
+        $this->withToken($this->pengurus->api_token)
+            ->getJson('/api/rekap')
+            ->assertOk()
+            ->assertJsonPath('indikator.pending_withdrawals_count', 1)
+            ->assertJsonPath('indikator.pending_queue_total', 1);
+
+        // Pengurus approves and hands over rice from GDG-02 (200 -> 170 Kg)
+        $approveRes = $this->withToken($this->pengurus->api_token)
+            ->postJson("/api/penarikan-beras/{$requestId}/proses", [
+                'action' => 'approve',
+                'warehouse_id' => $gdg02->id,
+                'jenis_beras_id' => $variety->id,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'Disetujui')
+            ->assertJsonPath('farmer_metrics.rice_balance_kg', 610)
+            ->assertJsonPath('farmer_metrics.total_rice_withdrawn_kg', 190)
+            ->assertJsonPath('farmer_metrics.withdrawal_count', 4);
+
+        $txId = $approveRes->json('data.transaction_id');
+
+        // Digital receipt endpoints work
+        $this->withToken($this->pengurus->api_token)
+            ->getJson("/api/transaksi/{$txId}")
+            ->assertOk()
+            ->assertJsonPath('data.jumlah_kg', 30);
+
+        $ownDepositId = $this->petani->grainDeposits()->firstOrFail()->id;
+        $this->withToken($this->petani->api_token)
+            ->getJson("/api/setoran-gabah/{$ownDepositId}")
+            ->assertOk();
+
+        $otherDepositId = User::where('email', 'siti.rahma@lumbung.desa.id')->firstOrFail()->grainDeposits()->firstOrFail()->id;
+        $this->withToken($this->petani->api_token)
+            ->getJson("/api/setoran-gabah/{$otherDepositId}")
+            ->assertForbidden();
+    }
+
+    public function test_official_village_report_and_demo_role_switcher(): void
+    {
+        $this->actingAs($this->admin)
+            ->get('/laporan/desa?start_date=2026-12-01&end_date=2026-12-31')
+            ->assertOk()
+            ->assertSee('PEMERINTAH DESA SUKAMAJU')
+            ->assertSee('LAPORAN KETAHANAN PANGAN');
+
+        $this->actingAs($this->petani)
+            ->get('/laporan/desa')
+            ->assertForbidden();
+
+        // Demo switcher forbidden when APP_ENV != local (testing env)
+        $this->actingAs($this->admin)
+            ->post('/demo/switch-role', ['role' => 'petani'])
+            ->assertForbidden();
+
+        // Allowed in local environment (with CSRF token just like browser form)
+        app()->detectEnvironment(fn () => 'local');
+        $this->actingAs($this->admin)
+            ->withSession(['_token' => 'demo-csrf'])
+            ->post('/demo/switch-role', ['_token' => 'demo-csrf', 'role' => 'petani'])
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($this->petani);
     }
 
     public function test_role_authorization_boundaries_are_enforced(): void

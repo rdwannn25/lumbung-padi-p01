@@ -102,9 +102,9 @@ globalThis.tailwind.config = {
         </div>
       </header>
 
-      <!-- Pilih Cepat Peran Pengguna (3 Role) -->
+      <!-- Pilih Cepat Peran Pengguna -->
       <div class="flex flex-col gap-2">
-        <span class="font-label text-label-md text-on-surface-variant">Pilih Cepat Peran Pengguna:</span>
+        <span class="font-label text-label-md text-on-surface-variant">Pilih Cepat Peran Pengguna (Placeholder):</span>
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="pilihPeran('petani@lumbung.desa.id', 'petani')" id="btn-role-petani"
                   class="role-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-primary hover:bg-primary-container/40 transition-colors duration-state-change text-center">
@@ -122,6 +122,28 @@ globalThis.tailwind.config = {
                   class="role-btn flex flex-col items-center justify-center gap-1 p-2.5 rounded-DEFAULT border border-outline-variant bg-surface-container-low hover:border-tertiary hover:bg-tertiary-container/40 transition-colors duration-state-change text-center">
             <span class="material-symbols-outlined text-tertiary text-title-md" aria-hidden="true">shield_person</span>
             <span class="font-label text-label-sm text-on-surface">Admin Desa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Akun Demo Cepat (1-Klik Isi Form) -->
+      <div class="p-3.5 rounded-DEFAULT bg-surface-container-low border border-outline-variant flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-sm text-on-surface">Akun Demo Cepat (1-Klik Isi Form)</span>
+          <span class="font-mono text-[11px] text-on-surface-variant">Pass: password</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="isiDemoCepat('admin@lumbung.desa.id', 'admin')" class="text-left px-2.5 py-2 rounded-sm bg-surface border border-outline-variant hover:border-tertiary hover:bg-tertiary-container/40 transition-colors">
+            <span class="block font-label text-label-sm text-tertiary">Admin Desa</span>
+            <span class="block font-body text-[11px] text-on-surface truncate">H. Ahmad Fauzi</span>
+          </button>
+          <button type="button" onclick="isiDemoCepat('pengurus@lumbung.desa.id', 'pengurus')" class="text-left px-2.5 py-2 rounded-sm bg-surface border border-outline-variant hover:border-secondary hover:bg-secondary-container/40 transition-colors">
+            <span class="block font-label text-label-sm text-secondary">Pengurus Lumbung</span>
+            <span class="block font-body text-[11px] text-on-surface truncate">Siti Aminah</span>
+          </button>
+          <button type="button" onclick="isiDemoCepat('petani@lumbung.desa.id', 'petani')" class="text-left px-2.5 py-2 rounded-sm bg-surface border border-outline-variant hover:border-primary hover:bg-primary-container/40 transition-colors">
+            <span class="block font-label text-label-sm text-primary">Petani Mitra</span>
+            <span class="block font-body text-[11px] text-on-surface truncate">Budi Santoso</span>
           </button>
         </div>
       </div>
@@ -194,6 +216,12 @@ globalThis.tailwind.config = {
         hint.textContent = 'Mode: Admin Desa';
         hint.className = 'font-body text-body-sm text-tertiary font-medium';
       }
+    }
+
+    function isiDemoCepat(email, tipe) {
+      pilihPeran(email, tipe);
+      document.getElementById('email-input').value = email;
+      document.getElementById('password-input').value = 'password';
     }
 
     (function () {

@@ -19,7 +19,7 @@ class TransaksiBerasController extends Controller
 
     public function index(): JsonResponse
     {
-        $data = TransaksiBeras::with(['gudang', 'jenisBeras', 'user', 'farmer:id,name,kelompok_tani,dusun', 'dusun'])
+        $data = TransaksiBeras::with(['gudang', 'jenisBeras', 'user', 'farmer:id,name,kelompok_tani,dusun', 'dusun', 'grainDeposit'])
             ->where('affects_warehouse_stock', true)
             ->orderByDesc('tanggal_transaksi')
             ->orderByDesc('id')
@@ -31,6 +31,14 @@ class TransaksiBerasController extends Controller
             'farmers' => $this->stateService->getFarmersWithBalances()->values(),
             'dusuns' => DusunDistribution::query()->orderBy('id')->get(),
         ]);
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        $transaksi = TransaksiBeras::with(['gudang', 'jenisBeras', 'user:id,name', 'farmer:id,name,kelompok_tani,dusun', 'dusun', 'grainDeposit'])
+            ->findOrFail($id);
+
+        return response()->json(['status' => 'success', 'data' => $transaksi]);
     }
 
     public function store(Request $request): JsonResponse

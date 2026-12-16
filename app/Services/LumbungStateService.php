@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\DusunDistribution;
 use App\Models\GrainDeposit;
 use App\Models\Gudang;
+use App\Models\RiceWithdrawalRequest;
 use App\Models\TransaksiBeras;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 class LumbungStateService
@@ -217,6 +219,27 @@ class LumbungStateService
             ->where('status', 'Menunggu Verifikasi')
             ->count();
 
+        $pendingWithdrawalsCount = RiceWithdrawalRequest::query()
+            ->where('status', 'Menunggu Persetujuan')
+            ->count();
+
+        $chartSeries = (clone $periodTxQuery)
+            ->orderBy('tanggal_transaksi')
+            ->get(['tanggal_transaksi', 'jenis_transaksi', 'jumlah_kg'])
+            ->groupBy(fn (TransaksiBeras $tx): string => Carbon::parse($tx->tanggal_transaksi)->format('Y-m'))
+            ->map(function (Collection $group, string $ym): array {
+                $masuk = round((float) $group->where('jenis_transaksi', 'masuk')->sum('jumlah_kg'), 2);
+                $keluar = round((float) $group->where('jenis_transaksi', 'keluar')->sum('jumlah_kg'), 2);
+
+                return [
+                    'period' => $ym,
+                    'label' => Carbon::createFromFormat('Y-m', $ym)->translatedFormat('M Y'),
+                    'masuk_kg' => $masuk,
+                    'keluar_kg' => $keluar,
+                ];
+            })
+            ->values();
+
         return [
             'status' => 'success',
             'periode' => [
@@ -236,9 +259,12 @@ class LumbungStateService
                 'ketahanan_bulan' => $ketahananBulan,
                 'ketahanan_status' => $ketahananStatus,
                 'pending_deposits_count' => $pendingDepositsCount,
+                'pending_withdrawals_count' => $pendingWithdrawalsCount,
+                'pending_queue_total' => $pendingDepositsCount + $pendingWithdrawalsCount,
             ],
             'rekap_gudang' => $rekapGudang->values(),
             'dusun_distributions' => $dusunDistributions->values(),
+            'chart_series' => $chartSeries,
             'farmers' => $this->getFarmersWithBalances()->values(),
         ];
     }

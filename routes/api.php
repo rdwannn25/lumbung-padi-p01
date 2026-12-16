@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\GudangController;
 use App\Http\Controllers\Api\JenisBerasController;
+use App\Http\Controllers\Api\PenarikanBerasController;
 use App\Http\Controllers\Api\RekapController;
 use App\Http\Controllers\Api\SetoranGabahController;
 use App\Http\Controllers\Api\TransaksiBerasController;
@@ -12,11 +13,15 @@ Route::middleware('api.role')->group(function (): void {
     Route::get('/gudang', [GudangController::class, 'index']);
     Route::get('/jenis-beras', [JenisBerasController::class, 'index']);
     Route::get('/transaksi', [TransaksiBerasController::class, 'index']);
+    Route::get('/transaksi/{id}', [TransaksiBerasController::class, 'show']);
     Route::get('/setoran-gabah', [SetoranGabahController::class, 'index']);
+    Route::get('/setoran-gabah/{id}', [SetoranGabahController::class, 'show']);
+    Route::get('/penarikan-beras', [PenarikanBerasController::class, 'index']);
 });
 
 Route::middleware('api.role:petani,pengurus_lumbung,petugas')->group(function (): void {
     Route::post('/setoran-gabah', [SetoranGabahController::class, 'store']);
+    Route::post('/penarikan-beras', [PenarikanBerasController::class, 'store']);
 });
 
 Route::middleware('api.role:petugas,pengurus_lumbung')->group(function (): void {
@@ -30,6 +35,7 @@ Route::middleware('api.role:petugas,pengurus_lumbung')->group(function (): void 
 
     Route::post('/transaksi', [TransaksiBerasController::class, 'store']);
     Route::post('/setoran-gabah/{id}/proses', [SetoranGabahController::class, 'process']);
+    Route::post('/penarikan-beras/{id}/proses', [PenarikanBerasController::class, 'process']);
 });
 
 Route::middleware('api.role:petugas,pengurus_lumbung,admin_desa,pimpinan')->group(function (): void {

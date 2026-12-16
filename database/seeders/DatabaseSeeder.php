@@ -9,6 +9,8 @@ use App\Models\JenisBeras;
 use App\Models\TransaksiBeras;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -192,6 +194,168 @@ class DatabaseSeeder extends Seeder
                     ]
                 );
             }
+        }
+
+        // Petani mitra tambahan (4 Kelompok Tani, tidak mengubah akun & saldo Budi Santoso)
+        $extraFarmers = [
+            [
+                'name' => 'Siti Rahma',
+                'email' => 'siti.rahma@lumbung.desa.id',
+                'kelompok_tani' => 'Poktan Sri Rejeki',
+                'dusun' => 'Dusun Sawah Indah RT 03',
+            ],
+            [
+                'name' => 'Agus Pratama',
+                'email' => 'agus.pratama@lumbung.desa.id',
+                'kelompok_tani' => 'Poktan Karya Tani',
+                'dusun' => 'Dusun Mekar Sari RT 01',
+            ],
+            [
+                'name' => 'Rina Wati',
+                'email' => 'rina.wati@lumbung.desa.id',
+                'kelompok_tani' => 'Poktan Subur Makmur',
+                'dusun' => 'Dusun Krajan RT 05',
+            ],
+            [
+                'name' => 'Hendra Kusuma',
+                'email' => 'hendra.kusuma@lumbung.desa.id',
+                'kelompok_tani' => 'Poktan Tani Makmur',
+                'dusun' => 'Dusun Krajan RT 04',
+            ],
+        ];
+
+        $seededExtras = [];
+        foreach ($extraFarmers as $ef) {
+            $seededExtras[$ef['email']] = User::updateOrCreate(
+                ['email' => $ef['email']],
+                [
+                    'name' => $ef['name'],
+                    'password' => Hash::make('password'),
+                    'role' => 'petani',
+                    'kelompok_tani' => $ef['kelompok_tani'],
+                    'dusun' => $ef['dusun'],
+                    'api_token' => Str::random(60),
+                ]
+            );
+        }
+
+        // Transaksi operasional awal yang seimbang (+120 Kg masuk, -120 Kg penyaluran dusun)
+        // sehingga GDG-01 tetap 100 Kg, GDG-02 tetap 200 Kg, dan grafik/dusun tampil realistis
+        $sitiRahma = $seededExtras['siti.rahma@lumbung.desa.id'];
+        $agusPratama = $seededExtras['agus.pratama@lumbung.desa.id'];
+
+        $depExtra1 = GrainDeposit::updateOrCreate(
+            ['deposit_code' => 'STR-20261205-0004'],
+            [
+                'farmer_id' => $sitiRahma->id,
+                'warehouse_id' => $gdg01->id,
+                'jenis_beras_id' => $ciherang->id,
+                'deposit_date' => '2026-12-05',
+                'land_location_note' => 'Blok Sawah Indah Blok B',
+                'estimated_gabah_kg' => 110,
+                'actual_gabah_kg' => 110,
+                'rice_yield_kg' => 70,
+                'status' => 'Selesai Digiling',
+                'verified_by' => $pengurus?->id,
+                'verified_at' => '2026-12-05 11:00:00',
+                'notes' => 'Setoran panen Poktan Sri Rejeki',
+            ]
+        );
+
+        $depExtra2 = GrainDeposit::updateOrCreate(
+            ['deposit_code' => 'STR-20261211-0005'],
+            [
+                'farmer_id' => $agusPratama->id,
+                'warehouse_id' => $gdg01->id,
+                'jenis_beras_id' => $ir64->id,
+                'deposit_date' => '2026-12-11',
+                'land_location_note' => 'Blok Mekar Sari Selatan',
+                'estimated_gabah_kg' => 80,
+                'actual_gabah_kg' => 80,
+                'rice_yield_kg' => 50,
+                'status' => 'Selesai Digiling',
+                'verified_by' => $pengurus?->id,
+                'verified_at' => '2026-12-11 11:00:00',
+                'notes' => 'Setoran panen Poktan Karya Tani',
+            ]
+        );
+
+        TransaksiBeras::updateOrCreate(
+            ['kode_transaksi' => 'TRX-20261205-0001'],
+            [
+                'tanggal_transaksi' => '2026-12-05',
+                'gudang_id' => $gdg01->id,
+                'jenis_beras_id' => $ciherang->id,
+                'user_id' => $pengurus?->id ?? $sitiRahma->id,
+                'farmer_id' => $sitiRahma->id,
+                'grain_deposit_id' => $depExtra1->id,
+                'jenis_transaksi' => 'masuk',
+                'transaction_type' => TransaksiBeras::TYPE_IN_MILLING,
+                'jumlah_kg' => 70,
+                'affects_warehouse_stock' => true,
+                'pihak_terkait' => $sitiRahma->name,
+                'keterangan' => 'Hasil giling setoran STR-20261205-0004 (110 Kg gabah)',
+                'status' => 'Selesai Digiling',
+            ]
+        );
+
+        TransaksiBeras::updateOrCreate(
+            ['kode_transaksi' => 'TRX-20261211-0002'],
+            [
+                'tanggal_transaksi' => '2026-12-11',
+                'gudang_id' => $gdg01->id,
+                'jenis_beras_id' => $ir64->id,
+                'user_id' => $pengurus?->id ?? $agusPratama->id,
+                'farmer_id' => $agusPratama->id,
+                'grain_deposit_id' => $depExtra2->id,
+                'jenis_transaksi' => 'masuk',
+                'transaction_type' => TransaksiBeras::TYPE_IN_MILLING,
+                'jumlah_kg' => 50,
+                'affects_warehouse_stock' => true,
+                'pihak_terkait' => $agusPratama->name,
+                'keterangan' => 'Hasil giling setoran STR-20261211-0005 (80 Kg gabah)',
+                'status' => 'Selesai Digiling',
+            ]
+        );
+
+        $dusunKrajan = DusunDistribution::where('dusun_name', 'Dusun Krajan')->first();
+        $dusunSawah = DusunDistribution::where('dusun_name', 'Dusun Sawah Indah')->first();
+        $dusunMekar = DusunDistribution::where('dusun_name', 'Dusun Mekar Sari')->first();
+
+        $initialCitizenDist = [
+            ['kode' => 'TRX-20261209-0003', 'date' => '2026-12-09', 'dusun' => $dusunKrajan, 'kg' => 40],
+            ['kode' => 'TRX-20261212-0004', 'date' => '2026-12-12', 'dusun' => $dusunSawah, 'kg' => 45],
+            ['kode' => 'TRX-20261214-0005', 'date' => '2026-12-14', 'dusun' => $dusunMekar, 'kg' => 35],
+        ];
+
+        foreach ($initialCitizenDist as $dist) {
+            if (! $dist['dusun']) {
+                continue;
+            }
+            TransaksiBeras::updateOrCreate(
+                ['kode_transaksi' => $dist['kode']],
+                [
+                    'tanggal_transaksi' => $dist['date'],
+                    'gudang_id' => $gdg01->id,
+                    'jenis_beras_id' => $ciherang->id,
+                    'user_id' => $pengurus?->id ?? $sitiRahma->id,
+                    'dusun_id' => $dist['dusun']->id,
+                    'jenis_transaksi' => 'keluar',
+                    'transaction_type' => TransaksiBeras::TYPE_OUT_CITIZEN_DISTRIBUTION,
+                    'jumlah_kg' => $dist['kg'],
+                    'affects_warehouse_stock' => true,
+                    'pihak_terkait' => $dist['dusun']->dusun_name,
+                    'keterangan' => 'Penyaluran beras pangan warga '.$dist['dusun']->dusun_name,
+                    'status' => 'Selesai',
+                ]
+            );
+        }
+
+        if ($dusunKrajan) {
+            $dusunKrajan->update(['report_status' => 'Terverifikasi']);
+        }
+        if ($dusunSawah) {
+            $dusunSawah->update(['report_status' => 'Terverifikasi']);
         }
     }
 }

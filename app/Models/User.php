@@ -31,4 +31,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(TransaksiBeras::class, 'farmer_id');
     }
+
+    public function riceWithdrawalRequests(): HasMany
+    {
+        return $this->hasMany(RiceWithdrawalRequest::class, 'farmer_id');
+    }
 }

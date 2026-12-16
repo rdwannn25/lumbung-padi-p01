@@ -72,6 +72,66 @@
     </div>
   </section>
 
+  <!-- Antrean Permintaan Penarikan Beras Petani -->
+  <section id="antrean-penarikan" class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+    <div class="p-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT bg-primary-container text-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+        </span>
+        <div>
+          <h2 class="font-title text-title-md text-on-surface">Permintaan Penarikan Beras Petani</h2>
+          <p class="font-body text-body-sm text-on-surface-variant">Pengajuan penarikan hak beras keluarga dari Petani Mitra</p>
+        </div>
+      </div>
+      <span id="badge-penarikan-count" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">0 Menunggu</span>
+    </div>
+
+    <div id="alert-penarikan" class="px-4 pt-3 empty:hidden"></div>
+
+    <!-- Form Setujui & Serahkan Penarikan -->
+    <div id="panel-proses-penarikan" class="hidden p-4 bg-surface-container-low border-b border-outline-variant">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 id="proses-penarikan-title" class="font-title text-title-sm text-on-surface">Setujui &amp; Serahkan Penarikan Beras</h3>
+        <button type="button" onclick="tutupProsesPenarikan()" class="text-on-surface-variant hover:text-on-surface font-label text-label-md">Tutup</button>
+      </div>
+      <form id="form-proses-penarikan" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+        <input type="hidden" id="penarikan_req_id">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Gudang Pengambilan</span>
+          <select id="penarikan_proses_warehouse_id" required class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-body text-body-sm"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Jenis Beras Diserahkan</span>
+          <select id="penarikan_proses_jenis_id" required class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-body text-body-sm"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface">Catatan Penyerahan</span>
+          <input type="text" id="penarikan_proses_notes" placeholder="Opsional" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-body text-body-sm">
+        </label>
+        <button type="submit" class="px-4 py-2 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md transition-colors duration-state-change">
+          Konfirmasi Serahkan Beras
+        </button>
+      </form>
+    </div>
+
+    <div class="w-full overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-surface-container-low border-b border-outline-variant">
+          <tr>
+            <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Kode &amp; Tanggal</th>
+            <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Petani Mitra</th>
+            <th class="px-4 py-3 text-on-surface-variant font-label text-label-md text-right">Saldo Hak</th>
+            <th class="px-4 py-3 text-on-surface-variant font-label text-label-md text-right">Diminta (Kg)</th>
+            <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Keperluan &amp; Gudang</th>
+            <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Status / Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-antrean-penarikan" class="divide-y divide-outline-variant"></tbody>
+      </table>
+    </div>
+  </section>
+
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <div class="lg:col-span-4 bg-surface border border-outline-variant rounded-md p-6 flex flex-col gap-4">
       <h2 class="font-title text-title-lg text-on-surface">Catat Transaksi Beras</h2>
@@ -141,11 +201,31 @@
                 <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Mutasi</th>
                 <th class="px-4 py-3 text-on-surface-variant font-label text-label-md text-right">Jumlah</th>
                 <th class="px-4 py-3 text-on-surface-variant font-label text-label-md">Pihak Terkait</th>
+                <th class="px-4 py-3 text-on-surface-variant font-label text-label-md text-right">Detail</th>
               </tr>
             </thead>
             <tbody id="tabel-transaksi" class="divide-y divide-outline-variant"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Struk Digital Transaksi & Setoran -->
+  <div id="modal-struk-digital" class="hidden fixed inset-0 z-50 bg-on-surface/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-struk-title">
+    <div class="w-full max-w-lg bg-surface border border-outline-variant rounded-md shadow-xl overflow-hidden">
+      <div class="bg-primary text-on-primary px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
+          <h3 id="modal-struk-title" class="font-title text-title-md">Struk Digital Transaksi e-Leuit</h3>
+        </div>
+        <button type="button" onclick="tutupStrukDigital()" class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT hover:bg-white/15" aria-label="Tutup struk">
+          <span class="material-symbols-outlined text-title-md">close</span>
+        </button>
+      </div>
+      <div id="modal-struk-body" class="p-5 flex flex-col gap-3 text-body-md"></div>
+      <div class="px-5 py-3.5 bg-surface-container-low border-t border-outline-variant flex items-center justify-end">
+        <button type="button" onclick="tutupStrukDigital()" class="px-4 py-2 rounded-DEFAULT bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container">Tutup</button>
       </div>
     </div>
   </div>
@@ -185,18 +265,22 @@ function muatDropdownDanStok() {
   axios.get('/api/gudang').then(res => {
     const select = document.getElementById('gudang_id');
     const prosesSelect = document.getElementById('proses_warehouse_id');
+    const penarikanWhSelect = document.getElementById('penarikan_proses_warehouse_id');
     const box = document.getElementById('ringkasan-stok');
     const prevGudang = select.value;
     const prevProses = prosesSelect.value;
+    const prevPenarikanWh = penarikanWhSelect.value;
 
     select.innerHTML = '';
     prosesSelect.innerHTML = '';
+    penarikanWhSelect.innerHTML = '';
     box.innerHTML = '';
 
     res.data.data.forEach(g => {
       const optionHtml = `<option value="${g.id}">${escapeHtml(g.kode_gudang)} - ${escapeHtml(g.nama_gudang)} (Sisa: ${formatKg(g.stok_saat_ini)})</option>`;
       select.innerHTML += optionHtml;
       prosesSelect.innerHTML += optionHtml;
+      penarikanWhSelect.innerHTML += optionHtml;
 
       const badge = g.stok_saat_ini < g.batas_minimum
         ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm">Perlu Perhatian (&lt; ${formatKg(g.batas_minimum)})</span>`
@@ -208,24 +292,25 @@ function muatDropdownDanStok() {
       </div>`;
     });
 
-    if (prevGudang && Array.from(select.options).some(o => o.value === prevGudang)) {
-      select.value = prevGudang;
-    }
-    if (prevProses && Array.from(prosesSelect.options).some(o => o.value === prevProses)) {
-      prosesSelect.value = prevProses;
-    }
+    if (prevGudang && Array.from(select.options).some(o => o.value === prevGudang)) select.value = prevGudang;
+    if (prevProses && Array.from(prosesSelect.options).some(o => o.value === prevProses)) prosesSelect.value = prevProses;
+    if (prevPenarikanWh && Array.from(penarikanWhSelect.options).some(o => o.value === prevPenarikanWh)) penarikanWhSelect.value = prevPenarikanWh;
   });
 
   axios.get('/api/jenis-beras').then(res => {
     const select = document.getElementById('jenis_beras_id');
+    const penarikanJenis = document.getElementById('penarikan_proses_jenis_id');
     const prev = select.value;
+    const prevPJ = penarikanJenis.value;
     select.innerHTML = '';
+    penarikanJenis.innerHTML = '';
     res.data.data.forEach(b => {
-      select.innerHTML += `<option value="${b.id}">${escapeHtml(b.kode_jenis)} - ${escapeHtml(b.nama_jenis)}</option>`;
+      const opt = `<option value="${b.id}">${escapeHtml(b.kode_jenis)} - ${escapeHtml(b.nama_jenis)}</option>`;
+      select.innerHTML += opt;
+      penarikanJenis.innerHTML += opt;
     });
-    if (prev && Array.from(select.options).some(o => o.value === prev)) {
-      select.value = prev;
-    }
+    if (prev && Array.from(select.options).some(o => o.value === prev)) select.value = prev;
+    if (prevPJ && Array.from(penarikanJenis.options).some(o => o.value === prevPJ)) penarikanJenis.value = prevPJ;
   });
 }
 
@@ -274,7 +359,7 @@ function muatAntreanSetoran() {
       }
 
       tbody.innerHTML += `
-        <tr class="${d.status === 'Menunggu Verifikasi' ? 'bg-secondary-container/20' : ''} hover:bg-surface-container-low transition-colors duration-state-change">
+        <tr onclick="bukaStrukSetoran(${d.id})" class="${d.status === 'Menunggu Verifikasi' ? 'bg-secondary-container/20' : ''} hover:bg-surface-container-low cursor-pointer transition-colors duration-state-change">
           <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap">${escapeHtml(d.deposit_code)}<br><span class="font-body text-body-sm text-on-surface-variant">${escapeHtml(d.deposit_date)}</span></td>
           <td class="px-4 py-3.5 font-body text-body-md text-on-surface">
             <strong>${escapeHtml(d.farmer?.name || '-')}</strong><br>
@@ -286,7 +371,7 @@ function muatAntreanSetoran() {
           </td>
           <td class="px-4 py-3.5 text-right font-mono text-mono-md tabular-nums whitespace-nowrap">${formatKg(gabahVal)}</td>
           <td class="px-4 py-3.5 text-right font-mono text-mono-md text-primary font-semibold tabular-nums whitespace-nowrap">${berasVal}</td>
-          <td class="px-4 py-3.5 whitespace-nowrap">${aksiHtml}</td>
+          <td class="px-4 py-3.5 whitespace-nowrap" onclick="event.stopPropagation()">${aksiHtml}</td>
         </tr>
       `;
     });
@@ -351,6 +436,183 @@ function tolakSetoran(id) {
     });
 }
 
+function muatAntreanPenarikan() {
+  axios.get('/api/penarikan-beras').then(res => {
+    const tbody = document.getElementById('tabel-antrean-penarikan');
+    const list = res.data.data || [];
+    const pendingCount = list.filter(item => item.status === 'Menunggu Persetujuan').length;
+    document.getElementById('badge-penarikan-count').innerText = `${pendingCount} Menunggu`;
+
+    tbody.innerHTML = '';
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center font-body text-body-md text-on-surface-variant">Belum ada pengajuan penarikan beras petani.</td></tr>';
+      return;
+    }
+
+    list.forEach(item => {
+      const tgl = (item.created_at || '').slice(0, 10);
+      let aksiHtml = '';
+      if (item.status === 'Menunggu Persetujuan') {
+        const reqPayload = JSON.stringify({
+          id: item.id,
+          code: item.request_code,
+          farmer: item.farmer?.name || '',
+          kg: item.requested_kg,
+          warehouseId: item.warehouse_id || '',
+        }).replace(/'/g, '&#39;');
+        aksiHtml = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick='bukaProsesPenarikan(${reqPayload})' class="px-2.5 py-1 rounded-sm bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm">
+              Setujui &amp; Serahkan
+            </button>
+            <button type="button" onclick="tolakPenarikan(${item.id})" class="px-2.5 py-1 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">
+              Tolak
+            </button>
+          </div>
+        `;
+      } else if (item.status === 'Ditolak') {
+        aksiHtml = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm">Ditolak</span>';
+      } else {
+        aksiHtml = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Disetujui</span>';
+      }
+
+      tbody.innerHTML += `
+        <tr class="${item.status === 'Menunggu Persetujuan' ? 'bg-primary-container/20' : ''} hover:bg-surface-container-low">
+          <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap">${escapeHtml(item.request_code)}<br><span class="font-body text-body-sm text-on-surface-variant">${escapeHtml(tgl)}</span></td>
+          <td class="px-4 py-3.5 font-body text-body-md text-on-surface">
+            <strong>${escapeHtml(item.farmer?.name || '-')}</strong><br>
+            <span class="text-body-sm text-on-surface-variant">${escapeHtml(item.farmer?.kelompok_tani || '-')}</span>
+          </td>
+          <td class="px-4 py-3.5 text-right font-mono text-mono-md text-on-surface-variant tabular-nums whitespace-nowrap">${formatKg(item.farmer_balance_kg)}</td>
+          <td class="px-4 py-3.5 text-right font-mono text-mono-md text-primary font-bold tabular-nums whitespace-nowrap">${formatKg(item.requested_kg)}</td>
+          <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">
+            ${escapeHtml(item.notes || '-')}<br>
+            <span class="text-on-surface">${escapeHtml(item.warehouse?.nama_gudang || 'Bebas Gudang')}</span>
+          </td>
+          <td class="px-4 py-3.5 whitespace-nowrap">${aksiHtml}</td>
+        </tr>
+      `;
+    });
+  });
+}
+
+function bukaProsesPenarikan(item) {
+  document.getElementById('panel-proses-penarikan').classList.remove('hidden');
+  document.getElementById('proses-penarikan-title').innerText = `Setujui & Serahkan: ${item.code} (${item.farmer} — ${formatKg(item.kg)})`;
+  document.getElementById('penarikan_req_id').value = item.id;
+  if (item.warehouseId) {
+    document.getElementById('penarikan_proses_warehouse_id').value = String(item.warehouseId);
+  }
+  document.getElementById('penarikan_proses_notes').value = '';
+}
+
+function tutupProsesPenarikan() {
+  document.getElementById('panel-proses-penarikan').classList.add('hidden');
+}
+
+document.getElementById('form-proses-penarikan').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const id = document.getElementById('penarikan_req_id').value;
+  const payload = {
+    action: 'approve',
+    warehouse_id: document.getElementById('penarikan_proses_warehouse_id').value,
+    jenis_beras_id: document.getElementById('penarikan_proses_jenis_id').value,
+    decision_notes: document.getElementById('penarikan_proses_notes').value,
+  };
+
+  axios.post(`/api/penarikan-beras/${id}/proses`, payload)
+    .then(res => {
+      const cls = res.data.peringatan_minimum ? 'bg-secondary-container text-on-secondary-container' : 'bg-primary-container text-on-primary-container';
+      document.getElementById('alert-penarikan').innerHTML = `<div class="p-3 rounded-DEFAULT ${cls} font-body text-body-sm">${escapeHtml(res.data.message)}</div>`;
+      tutupProsesPenarikan();
+      muatSemuaDataTransaksi();
+      if (window.eleuitNotifySync) {
+        window.eleuitNotifySync('withdrawals');
+      }
+    })
+    .catch(err => {
+      const msg = err.response?.data?.message || 'Gagal menyetujui penarikan.';
+      document.getElementById('alert-penarikan').innerHTML = `<div class="p-3 rounded-DEFAULT bg-error-container text-on-error-container font-body text-body-sm">${escapeHtml(msg)}</div>`;
+    });
+});
+
+function tolakPenarikan(id) {
+  const alasan = prompt('Masukkan alasan penolakan penarikan (opsional):') || '';
+  axios.post(`/api/penarikan-beras/${id}/proses`, { action: 'reject', decision_notes: alasan })
+    .then(res => {
+      document.getElementById('alert-penarikan').innerHTML = `<div class="p-3 rounded-DEFAULT bg-secondary-container text-on-secondary-container font-body text-body-sm">${escapeHtml(res.data.message)}</div>`;
+      muatSemuaDataTransaksi();
+      if (window.eleuitNotifySync) {
+        window.eleuitNotifySync('withdrawals');
+      }
+    });
+}
+
+function bukaStrukSetoran(id) {
+  axios.get(`/api/setoran-gabah/${id}`).then(res => {
+    const d = res.data.data;
+    const gabah = d.status === 'Selesai Digiling' && d.actual_gabah_kg !== null ? d.actual_gabah_kg : d.estimated_gabah_kg;
+    const beras = d.status === 'Selesai Digiling' && d.rice_yield_kg !== null ? d.rice_yield_kg : null;
+    const rendemen = (beras !== null && gabah > 0) ? ((beras / gabah) * 100).toFixed(1) + '%' : '-';
+
+    document.getElementById('modal-struk-body').innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+        <div><p class="text-xs text-on-surface-variant">Kode Setoran</p><p class="font-mono font-bold text-on-surface">${escapeHtml(d.deposit_code)}</p></div>
+        <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">${escapeHtml(d.status)}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div><span class="text-xs text-on-surface-variant block">Tanggal Setoran</span><strong>${escapeHtml(d.deposit_date)}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Petani &amp; Poktan</span><strong>${escapeHtml(d.farmer?.name || '-')}</strong><br><span class="text-xs text-on-surface-variant">${escapeHtml(d.farmer?.kelompok_tani || '-')}</span></div>
+        <div><span class="text-xs text-on-surface-variant block">Varietas Padi</span><strong>${escapeHtml(d.jenis_beras?.nama_jenis || '-')}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Gudang Penyimpanan</span><strong>${escapeHtml(d.warehouse ? `${d.warehouse.kode_gudang} - ${d.warehouse.nama_gudang}` : '-')}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Gabah Masuk</span><strong class="font-mono">${formatKg(gabah)}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Hasil Beras (Rendemen)</span><strong class="font-mono text-primary">${beras !== null ? formatKg(beras) : '-'} (${rendemen})</strong></div>
+      </div>
+      <div class="p-3 rounded-DEFAULT bg-surface-container-low border border-outline-variant text-xs">
+        <span class="text-on-surface-variant block">Catatan Lokasi Lahan:</span>
+        <strong class="text-on-surface">${escapeHtml(d.land_location_note || '-')}</strong>
+      </div>
+    `;
+    document.getElementById('modal-struk-digital').classList.remove('hidden');
+  });
+}
+
+function bukaStrukTransaksi(id) {
+  axios.get(`/api/transaksi/${id}`).then(res => {
+    const t = res.data.data;
+    const dep = t.grain_deposit;
+    const gabah = dep ? (dep.actual_gabah_kg || dep.estimated_gabah_kg) : null;
+    const rendemen = (gabah && gabah > 0) ? ((t.jumlah_kg / gabah) * 100).toFixed(1) + '%' : '-';
+    const tujuanAtauPetani = t.farmer
+      ? `${t.farmer.name} (${t.farmer.kelompok_tani || 'Petani Mitra'})`
+      : (t.dusun ? `${t.dusun.dusun_name} (${t.dusun.kk_count} KK)` : t.pihak_terkait);
+
+    document.getElementById('modal-struk-body').innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+        <div><p class="text-xs text-on-surface-variant">Kode Referensi</p><p class="font-mono font-bold text-on-surface">${escapeHtml(t.kode_transaksi)}</p></div>
+        <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">${escapeHtml(t.status || 'Selesai')}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div><span class="text-xs text-on-surface-variant block">Tanggal Transaksi</span><strong>${escapeHtml(t.tanggal_transaksi)}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Petani / Tujuan</span><strong>${escapeHtml(tujuanAtauPetani)}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Jenis Beras</span><strong>${escapeHtml(t.jenis_beras?.nama_jenis || '-')}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Gudang Penyimpanan</span><strong>${escapeHtml(t.gudang ? `${t.gudang.kode_gudang} - ${t.gudang.nama_gudang}` : '-')}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Berat Beras (${t.jenis_transaksi.toUpperCase()})</span><strong class="font-mono text-primary">${formatKg(t.jumlah_kg)}</strong></div>
+        <div><span class="text-xs text-on-surface-variant block">Gabah / Rendemen</span><strong class="font-mono">${gabah ? `${formatKg(gabah)} (${rendemen})` : '-'}</strong></div>
+      </div>
+      <div class="p-3 rounded-DEFAULT bg-surface-container-low border border-outline-variant text-xs">
+        <span class="text-on-surface-variant block">Keterangan / Lokasi Lahan:</span>
+        <strong class="text-on-surface">${escapeHtml(dep?.land_location_note || t.keterangan || '-')}</strong>
+      </div>
+    `;
+    document.getElementById('modal-struk-digital').classList.remove('hidden');
+  });
+}
+
+function tutupStrukDigital() {
+  document.getElementById('modal-struk-digital').classList.add('hidden');
+}
+
 function muatTransaksi() {
   axios.get('/api/transaksi').then(res => {
     const farmerSelect = document.getElementById('farmer_id');
@@ -376,7 +638,7 @@ function muatTransaksi() {
     const tbody = document.getElementById('tabel-transaksi');
     tbody.innerHTML = '';
     if (res.data.data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center font-body text-body-md text-on-surface-variant">Belum ada mutasi stok beras pada periode berjalan.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center font-body text-body-md text-on-surface-variant">Belum ada mutasi stok beras pada periode berjalan.</td></tr>';
       return;
     }
 
@@ -389,13 +651,19 @@ function muatTransaksi() {
       }
 
       tbody.innerHTML += `
-        <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+        <tr onclick="bukaStrukTransaksi(${t.id})" class="hover:bg-surface-container-low cursor-pointer transition-colors duration-state-change">
           <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface whitespace-nowrap">${escapeHtml(t.kode_transaksi)}<br><span class="font-body text-body-sm text-on-surface-variant">${escapeHtml(t.tanggal_transaksi)}</span></td>
           <td class="px-4 py-3.5 font-body text-body-md text-on-surface">${escapeHtml(t.gudang?.nama_gudang || '-')}</td>
           <td class="px-4 py-3.5 font-body text-body-md text-on-surface">${escapeHtml(t.jenis_beras?.nama_jenis || '-')}</td>
           <td class="px-4 py-3.5">${badge}</td>
           <td class="px-4 py-3.5 text-right font-mono text-mono-md text-on-surface font-bold tabular-nums whitespace-nowrap">${formatKg(t.jumlah_kg)}</td>
           <td class="px-4 py-3.5 font-body text-body-md text-on-surface-variant">${escapeHtml(t.pihak_terkait)}</td>
+          <td class="px-4 py-3.5 text-right" onclick="event.stopPropagation()">
+            <button type="button" onclick="bukaStrukTransaksi(${t.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-surface-container hover:bg-primary-container hover:text-primary font-label text-label-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">receipt_long</span>
+              <span>Struk</span>
+            </button>
+          </td>
         </tr>
       `;
     });
@@ -405,6 +673,7 @@ function muatTransaksi() {
 function muatSemuaDataTransaksi() {
   muatDropdownDanStok();
   muatAntreanSetoran();
+  muatAntreanPenarikan();
   muatTransaksi();
 }
 
