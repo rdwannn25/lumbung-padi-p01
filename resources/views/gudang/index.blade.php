@@ -1,67 +1,66 @@
 @extends('layouts.app')
-@section('title', 'Data Master Gudang')
+@section('title', 'Data Master Gudang Lumbung')
 
 @section('content')
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-bold" id="form-title">Tambah Gudang Baru</div>
-            <div class="card-body">
-                <div id="alert-box"></div>
-                <form id="form-gudang">
-                    <input type="hidden" id="gudang_id">
-                    <div class="mb-2">
-                        <label class="form-label">Kode Gudang</label>
-                        <input type="text" id="kode_gudang" class="form-control" placeholder="GDG-03" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label">Nama Gudang</label>
-                        <input type="text" id="nama_gudang" class="form-control" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label">Lokasi</label>
-                        <input type="text" id="lokasi" class="form-control" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label">Penanggung Jawab</label>
-                        <input type="text" id="penanggung_jawab" class="form-control" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label">Batas Minimum Stok (kg)</label>
-                        <input type="number" step="0.01" id="batas_minimum" class="form-control" value="50" required>
-                    </div>
-                    <div class="mb-3" id="group-stok-awal">
-                        <label class="form-label">Stok Awal (kg)</label>
-                        <input type="number" step="0.01" id="stok_awal" class="form-control" value="100" required>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success w-100">Simpan</button>
-                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Batal</button>
-                    </div>
-                </form>
-            </div>
+<div class="grid lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-4">
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+            <h2 class="font-bold text-base text-slate-900 mb-4" id="form-title">Tambah Gudang Baru</h2>
+            <div id="alert-box"></div>
+            <form id="form-gudang" class="space-y-3">
+                <input type="hidden" id="gudang_id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kode Gudang</label>
+                    <input type="text" id="kode_gudang" placeholder="GDG-03" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Gudang</label>
+                    <input type="text" id="nama_gudang" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi</label>
+                    <input type="text" id="lokasi" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Penanggung Jawab</label>
+                    <input type="text" id="penanggung_jawab" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Batas Minimum Stok (kg)</label>
+                    <input type="number" step="0.01" id="batas_minimum" value="50" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+                </div>
+                <div id="group-stok-awal">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Stok Awal (kg)</label>
+                    <input type="number" step="0.01" id="stok_awal" value="100" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emeraldBrand hover:bg-emeraldDark text-white text-xs font-bold transition">Simpan</button>
+                    <button type="button" onclick="resetForm()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold text-slate-600">Batal</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <div class="col-md-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span class="fw-bold">Daftar Gudang Lumbung Desa</span>
-                <input type="text" id="cari-gudang" class="form-control form-control-sm w-50" placeholder="Cari kode, nama, lokasi..." onkeyup="muatGudang()">
+    <div class="lg:col-span-8">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                <h3 class="font-bold text-sm text-slate-900">Daftar Gudang Lumbung Desa</h3>
+                <input type="text" id="cari-gudang" onkeyup="muatGudang()" placeholder="Cari kode, nama, lokasi..."
+                       class="px-3.5 py-2 rounded-xl border border-stone-300 text-xs w-64">
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead class="bg-stone-50 text-slate-600 text-xs uppercase border-b border-stone-200">
                         <tr>
-                            <th>Kode</th>
-                            <th>Nama & Lokasi</th>
-                            <th>PJ</th>
-                            <th>Batas Min.</th>
-                            <th>Sisa Stok</th>
-                            <th>Aksi</th>
+                            <th class="py-3 px-4">Kode</th>
+                            <th class="py-3 px-4">Nama & Lokasi</th>
+                            <th class="py-3 px-4">PJ</th>
+                            <th class="py-3 px-4">Batas Min.</th>
+                            <th class="py-3 px-4">Sisa Stok</th>
+                            <th class="py-3 px-4">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody id="tabel-gudang"></tbody>
+                    <tbody id="tabel-gudang" class="divide-y divide-stone-200"></tbody>
                 </table>
             </div>
         </div>
@@ -77,16 +76,20 @@ function muatGudang() {
         const tbody = document.getElementById('tabel-gudang');
         tbody.innerHTML = '';
         res.data.data.forEach(g => {
+            const stokClass = g.stok_saat_ini < g.batas_minimum ? 'text-red-600' : 'text-emeraldBrand';
             tbody.innerHTML += `
-                <tr>
-                    <td class="fw-bold">${g.kode_gudang}</td>
-                    <td>${g.nama_gudang}<br><small class="text-muted">${g.lokasi}</small></td>
-                    <td>${g.penanggung_jawab}</td>
-                    <td>${g.batas_minimum} kg</td>
-                    <td class="fw-bold ${g.stok_saat_ini < g.batas_minimum ? 'text-danger' : 'text-success'}">${g.stok_saat_ini} kg</td>
-                    <td>
-                        <button class="btn btn-sm btn-warning" onclick='editGudang(${JSON.stringify(g)})'>Ubah</button>
-                        <button class="btn btn-sm btn-danger" onclick="hapusGudang(${g.id})">Hapus</button>
+                <tr class="hover:bg-stone-50">
+                    <td class="py-3.5 px-4 font-bold">${g.kode_gudang}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-900">${g.nama_gudang}</div>
+                        <div class="text-xs text-slate-500">${g.lokasi}</div>
+                    </td>
+                    <td class="py-3.5 px-4">${g.penanggung_jawab}</td>
+                    <td class="py-3.5 px-4">${g.batas_minimum} kg</td>
+                    <td class="py-3.5 px-4 font-extrabold ${stokClass}">${g.stok_saat_ini} kg</td>
+                    <td class="py-3.5 px-4 space-x-1">
+                        <button onclick='editGudang(${JSON.stringify(g)})' class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">Ubah</button>
+                        <button onclick="hapusGudang(${g.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Hapus</button>
                     </td>
                 </tr>
             `;
@@ -108,11 +111,11 @@ document.getElementById('form-gudang').addEventListener('submit', function(e) {
 
     const req = id ? axios.put(`/api/gudang/${id}`, payload) : axios.post('/api/gudang', payload);
     req.then(res => {
-        tampilPesan('success', res.data.message);
+        tampilPesan('emerald', res.data.message);
         resetForm();
         muatGudang();
     }).catch(err => {
-        tampilPesan('danger', err.response?.data?.message || 'Terjadi kesalahan validasi.');
+        tampilPesan('red', err.response?.data?.message || 'Terjadi kesalahan validasi.');
     });
 });
 
@@ -130,10 +133,10 @@ function editGudang(g) {
 function hapusGudang(id) {
     if (!confirm('Yakin menghapus gudang ini?')) return;
     axios.delete(`/api/gudang/${id}`).then(res => {
-        tampilPesan('success', res.data.message);
+        tampilPesan('emerald', res.data.message);
         muatGudang();
     }).catch(err => {
-        tampilPesan('danger', err.response?.data?.message || 'Gagal menghapus.');
+        tampilPesan('red', err.response?.data?.message || 'Gagal menghapus.');
     });
 }
 
@@ -144,8 +147,8 @@ function resetForm() {
     document.getElementById('group-stok-awal').style.display = 'block';
 }
 
-function tampilPesan(type, msg) {
-    document.getElementById('alert-box').innerHTML = `<div class="alert alert-${type} py-2">${msg}</div>`;
+function tampilPesan(color, msg) {
+    document.getElementById('alert-box').innerHTML = `<div class="mb-3 p-3 rounded-xl bg-${color}-50 border border-${color}-200 text-${color}-800 text-xs font-semibold">${msg}</div>`;
 }
 
 document.addEventListener('DOMContentLoaded', muatGudang);

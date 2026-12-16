@@ -10,7 +10,11 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return Auth::check() ? redirect()->route('dashboard') : view('auth.login');
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('auth.login');
     }
 
     public function login(Request $request)
@@ -18,31 +22,37 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
+
             $user = Auth::user();
-            $user->api_token = Str::random(60);
-            $user->save();
+            if (empty($user->api_token)) {
+                $user->api_token = Str::random(60);
+                $user->save();
+            }
 
             return redirect()->intended(route('dashboard'));
         }
 
-        return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])->onlyInput('email');
+        return back()->withErrors([
+            'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
+        ])->onlyInput('email');
     }
 
     public function logout(Request $request)
     {
-        if (Auth::check()) {
-            $user = Auth::user();
-            $user->api_token = null;
-            $user->save();
-        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('home');
     }
 }
