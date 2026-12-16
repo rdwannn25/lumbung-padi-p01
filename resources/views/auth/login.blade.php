@@ -80,7 +80,7 @@ globalThis.tailwind.config = {
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; } input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; }</style>
 </head>
 <body class="bg-background text-on-background font-body min-h-screen flex flex-col justify-center items-center p-6">
 
@@ -136,13 +136,13 @@ globalThis.tailwind.config = {
         @csrf
         <label class="flex flex-col gap-1.5">
           <span class="font-label text-label-lg text-on-surface">Email Pengguna</span>
-          <input id="email-input" type="email" name="email" value="{{ old('email', 'petani@lumbung.desa.id') }}" autocomplete="username" placeholder="nama@lumbung.desa.id" required class="h-12 px-4 rounded-DEFAULT bg-surface text-on-surface placeholder:text-on-surface-variant border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none font-body text-body-md transition-colors duration-state-change">
+          <input id="email-input" type="email" name="email" value="{{ old('email') }}" autocomplete="username" placeholder="nama@lumbung.desa.id" required class="h-12 px-4 rounded-DEFAULT bg-surface text-on-surface placeholder:text-on-surface-variant border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none font-body text-body-md transition-colors duration-state-change">
         </label>
 
         <div class="flex flex-col gap-1.5">
           <label for="password-input" class="font-label text-label-lg text-on-surface">Kata Sandi</label>
           <div class="relative flex items-center">
-            <input id="password-input" type="password" name="password" value="password" autocomplete="current-password" placeholder="••••••••" required class="w-full h-12 pl-4 pr-12 rounded-DEFAULT bg-surface text-on-surface placeholder:text-on-surface-variant border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none font-body text-body-md transition-colors duration-state-change">
+            <input id="password-input" type="password" name="password" autocomplete="current-password" placeholder="••••••••" required class="w-full h-12 pl-4 pr-12 rounded-DEFAULT bg-surface text-on-surface placeholder:text-on-surface-variant border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none font-body text-body-md transition-colors duration-state-change">
             <button id="toggle-password" type="button" aria-label="Tampilkan kata sandi" class="absolute right-2 inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
               <span id="toggle-password-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
             </button>
@@ -173,8 +173,8 @@ globalThis.tailwind.config = {
 
   <script>
     function pilihPeran(email, tipe) {
-      document.getElementById('email-input').value = email;
-      document.getElementById('password-input').value = 'password';
+      document.getElementById('email-input').placeholder = email;
+      document.getElementById('password-input').placeholder = '••••••••';
 
       document.querySelectorAll('.role-btn').forEach(btn => {
         btn.classList.remove('ring-2', 'ring-primary', 'ring-secondary', 'ring-tertiary', 'bg-primary-container/50', 'bg-secondary-container/50', 'bg-tertiary-container/50');

@@ -136,7 +136,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </a>
         @else
           <a href="{{ route('login') }}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change font-label">
-            <span data-design-text-token="label-lg" class="text-label-lg">Login Pengurus</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Login</span>
           </a>
         @endauth
       </div>
