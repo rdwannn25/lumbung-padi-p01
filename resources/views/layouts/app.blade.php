@@ -143,9 +143,9 @@
             <span>Riwayat Simpanan</span>
           </a>
         @elseif(in_array($role, ['pengurus_lumbung', 'petugas']))
-          <a href="{{ route('gudang.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT {{ request()->routeIs('gudang.*') ? 'bg-primary-container text-primary' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }} font-label text-label-lg transition-colors">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">warehouse</span>
-            <span>Data Gudang</span>
+          <a href="{{ route('pengurus.petani.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT {{ request()->routeIs('pengurus.petani.*') ? 'bg-primary-container text-primary' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }} font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">agriculture</span>
+            <span>Petani Terdaftar</span>
           </a>
           <a href="{{ route('jenis_beras.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT {{ request()->routeIs('jenis_beras.*') ? 'bg-primary-container text-primary' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }} font-label text-label-lg transition-colors">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">rice_bowl</span>
@@ -156,6 +156,10 @@
             <span>Transaksi Beras</span>
           </a>
         @else
+          <a href="{{ route('admin.gudang.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT {{ request()->routeIs('admin.gudang.*') ? 'bg-primary-container text-primary' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }} font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">warehouse</span>
+            <span>Data Gudang</span>
+          </a>
           <a href="{{ route('admin.rekap_stok.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT {{ request()->routeIs('admin.rekap_stok.*') ? 'bg-primary-container text-primary' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }} font-label text-label-lg transition-colors">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
             <span>Rekap Stok Desa</span>

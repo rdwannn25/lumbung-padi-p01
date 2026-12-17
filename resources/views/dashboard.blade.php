@@ -204,7 +204,7 @@
     <section aria-label="Rekap Stok Per Gudang" class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
         <h2 class="font-headline text-title-lg text-on-surface">Rekap Persediaan &amp; Status Batas Minimum Per Gudang</h2>
-        <a href="{{ route('gudang.index') }}" class="font-label text-label-md text-primary hover:underline">Kelola Data Gudang →</a>
+        <a href="{{ route('pengurus.petani.index') }}" class="font-label text-label-md text-primary hover:underline">Kelola Petani Terdaftar →</a>
       </div>
 
       <div class="w-full overflow-x-auto bg-surface border border-outline-variant rounded-md">
@@ -312,9 +312,12 @@
     </section>
 
     <section aria-label="Audit Stok Desa" class="flex flex-col gap-3">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-headline text-title-lg text-on-surface">Audit Persediaan &amp; Status Gudang Lumbung Desa</h2>
-        <a href="{{ route('admin.rekap_stok.index') }}" class="font-label text-label-md text-primary hover:underline">Buka Laporan Audit Lengkap →</a>
+        <div class="flex items-center gap-4">
+          <a href="{{ route('admin.gudang.index') }}" class="font-label text-label-md text-secondary hover:underline">Kelola Data Gudang →</a>
+          <a href="{{ route('admin.rekap_stok.index') }}" class="font-label text-label-md text-primary hover:underline">Buka Laporan Audit Lengkap →</a>
+        </div>
       </div>
 
       <div class="w-full overflow-x-auto bg-surface border border-outline-variant rounded-md">
