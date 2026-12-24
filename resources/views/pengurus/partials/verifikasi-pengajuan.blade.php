@@ -3,14 +3,14 @@
     $isAdminPantau = in_array($roleDemo, ['admin_desa', 'admin']);
 @endphp
 
-<div id="panel-verifikasi-anggota5" class="space-y-8 mt-8">
+<div id="panel-verifikasi-anggota5" class="space-y-6 mt-4">
     @if($isAdminPantau)
         <div class="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-xs text-emerald-300">
-            Mode <strong>Admin Desa (Pantau)</strong>: Anda dapat memantau seluruh pengajuan setoran gabah & penarikan beras beserta status verifikasinya.
+            Mode <strong>Admin Desa (Pantau)</strong>: Anda dapat memantau seluruh pengajuan setoran gabah &amp; penarikan beras beserta status verifikasinya.
         </div>
     @endif
 
-    <!-- Antrean Verifikasi Setoran Gabah -->
+    {{-- Antrean Verifikasi Setoran Gabah --}}
     <div class="bg-[#111914] border border-gray-800 rounded-xl p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
@@ -31,9 +31,9 @@
             <table class="w-full text-left text-sm text-gray-300">
                 <thead class="text-xs uppercase text-gray-400 border-b border-gray-800">
                     <tr>
-                        <th class="py-3 px-2">Kode & Tanggal</th>
-                        <th class="py-3 px-2">Petani & Varietas</th>
-                        <th class="py-3 px-2">Perkiraan Gabah</th>
+                        <th class="py-3 px-2">Kode &amp; Tanggal</th>
+                        <th class="py-3 px-2">Petani &amp; Varietas</th>
+                        <th class="py-3 px-2">Gabah / Beras</th>
                         <th class="py-3 px-2">Status</th>
                         <th class="py-3 px-2 text-right">Aksi</th>
                     </tr>
@@ -47,23 +47,28 @@
         </div>
     </div>
 
-    <!-- Antrean Verifikasi Penarikan Beras -->
+    {{-- Antrean Verifikasi Penarikan Beras --}}
     <div class="bg-[#111914] border border-gray-800 rounded-xl p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
                 <h2 class="text-lg font-semibold text-white">Antrean Verifikasi Penarikan Beras</h2>
                 <p class="text-sm text-gray-400">Setujui atau tolak pengajuan penarikan saldo hak beras petani</p>
             </div>
-            <span id="badge-penarikan-count" class="px-3 py-1 text-xs font-medium rounded-full bg-amber-900/40 text-amber-400 border border-amber-700/50 w-fit">
-                Memuat...
-            </span>
+            <div class="flex items-center gap-2">
+                <span id="badge-penarikan-count" class="px-3 py-1 text-xs font-medium rounded-full bg-amber-900/40 text-amber-400 border border-amber-700/50 w-fit">
+                    Memuat...
+                </span>
+                <button type="button" onclick="muatUlangVerifikasi()" class="px-3 py-1 text-xs rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800">
+                    Refresh
+                </button>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-300">
                 <thead class="text-xs uppercase text-gray-400 border-b border-gray-800">
                     <tr>
-                        <th class="py-3 px-2">Kode & Tanggal</th>
+                        <th class="py-3 px-2">Kode &amp; Tanggal</th>
                         <th class="py-3 px-2">Petani</th>
                         <th class="py-3 px-2">Jumlah Diminta</th>
                         <th class="py-3 px-2">Status</th>
@@ -80,40 +85,93 @@
     </div>
 </div>
 
-<!-- Modal Proses Setoran Gabah -->
+{{-- Modal Proses Setoran Gabah --}}
 <div id="modal-proses-setoran" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
     <div class="bg-[#141e18] border border-gray-700 rounded-xl w-full max-w-md p-6 space-y-4">
-        <h3 class="text-lg font-semibold text-white">Proses Verifikasi Setoran</h3>
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-white">Proses Verifikasi Setoran</h3>
+            <button type="button" onclick="tutupModalSetoran()" class="text-gray-400 hover:text-white text-sm">Tutup</button>
+        </div>
+        <div id="modal-setoran-info" class="text-xs text-gray-400 bg-[#0d1410] border border-gray-800 rounded-lg px-3 py-2"></div>
         <form id="form-proses-setoran" class="space-y-3">
             <input type="hidden" id="setoran-id">
             <div>
                 <label class="block text-xs text-gray-400 mb-1">Aksi</label>
                 <select id="setoran-aksi" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
-                    <option value="verifikasi">Verifikasi & Selesai Digiling</option>
-                    <option value="tolak">Tolak Pengajuan</option>
+                    <option value="approve">Verifikasi &amp; Selesai Digiling</option>
+                    <option value="reject">Tolak Pengajuan</option>
                 </select>
             </div>
             <div id="fields-setoran-aktual" class="space-y-3">
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">ID Gudang Tujuan</label>
-                    <input type="number" id="setoran-gudang-id" placeholder="Contoh: 1" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-gray-400 mb-1">Gudang Tujuan</label>
+                    <select id="setoran-gudang-id" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                        <option value="">-- Pilih Gudang Tujuan --</option>
+                    </select>
                 </div>
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Berat Gabah Aktual (Kg)</label>
-                    <input type="number" step="0.1" id="setoran-gabah-aktual" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <input type="number" step="0.01" min="1" id="setoran-gabah-aktual" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
                 </div>
                 <div>
                     <label class="block text-xs text-gray-400 mb-1">Hasil Beras (Kg)</label>
-                    <input type="number" step="0.1" id="setoran-hasil-beras" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <input type="number" step="0.01" min="0.1" id="setoran-hasil-beras" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Tanggal Diproses</label>
+                    <input type="date" id="setoran-tanggal-proses" value="{{ date('Y-m-d') }}" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
                 </div>
             </div>
             <div>
                 <label class="block text-xs text-gray-400 mb-1">Catatan Pengurus</label>
-                <textarea id="setoran-catatan" rows="2" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+                <textarea id="setoran-catatan" rows="2" maxlength="500" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="tutupModalSetoran()" class="px-4 py-2 text-sm rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800">Batal</button>
-                <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Simpan</button>
+                <button type="submit" id="btn-submit-setoran" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Proses Penarikan Beras --}}
+<div id="modal-proses-penarikan" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+    <div class="bg-[#141e18] border border-gray-700 rounded-xl w-full max-w-md p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-white">Proses Penarikan Beras</h3>
+            <button type="button" onclick="tutupModalPenarikan()" class="text-gray-400 hover:text-white text-sm">Tutup</button>
+        </div>
+        <div id="modal-penarikan-info" class="text-xs text-gray-400 bg-[#0d1410] border border-gray-800 rounded-lg px-3 py-2"></div>
+        <form id="form-proses-penarikan" class="space-y-3">
+            <input type="hidden" id="penarikan-id">
+            <div>
+                <label class="block text-xs text-gray-400 mb-1">Aksi</label>
+                <select id="penarikan-aksi" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <option value="approve">Setujui &amp; Serahkan Beras</option>
+                    <option value="reject">Tolak Pengajuan</option>
+                </select>
+            </div>
+            <div id="fields-penarikan-approve" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Gudang Sumber</label>
+                    <select id="penarikan-gudang-id" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                        <option value="">-- Pilih Gudang Sumber --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Jenis Beras</label>
+                    <select id="penarikan-jenis-beras-id" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                        <option value="">-- Pilih Jenis Beras --</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs text-gray-400 mb-1">Catatan Keputusan</label>
+                <textarea id="penarikan-catatan" rows="2" maxlength="500" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="tutupModalPenarikan()" class="px-4 py-2 text-sm rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800">Batal</button>
+                <button type="submit" id="btn-submit-penarikan" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Simpan</button>
             </div>
         </form>
     </div>
@@ -121,21 +179,137 @@
 
 <script>
 const IS_ADMIN_PANTAU = @json($isAdminPantau);
+let daftarSetoranCache = [];
+let daftarPenarikanCache = [];
+let daftarGudangCache = [];
+let daftarVarietasCache = [];
+let activeSetoranYieldRate = 0.64;
 
-function csrfToken() {
-    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+function esc(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
-function apiHeaders() {
-    const h = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-    const token = csrfToken();
-    if (token) h['X-CSRF-TOKEN'] = token;
+function formatKg(value) {
+    const num = Number(value ?? 0);
+    return Number.isFinite(num)
+        ? num.toLocaleString('id-ID', { maximumFractionDigits: 2 })
+        : '0';
+}
+
+function formatTanggal(value) {
+    return value ? String(value).slice(0, 10) : '-';
+}
+
+function getApiToken() {
+    return document.querySelector('meta[name="api-token"]')?.getAttribute('content')?.trim() || '';
+}
+
+function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')?.trim() || '';
+}
+
+function apiHeaders(includeJson = false) {
+    const h = {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+    };
+    const token = getApiToken();
+    if (token) h['Authorization'] = `Bearer ${token}`;
+    if (includeJson) h['Content-Type'] = 'application/json';
+    const csrf = getCsrfToken();
+    if (csrf) h['X-CSRF-TOKEN'] = csrf;
     return h;
 }
 
 function isPendingStatus(status) {
-    const s = String(status || '').toLowerCase();
-    return s === 'menunggu verifikasi' || s === 'menunggu_verifikasi' || s === 'pending';
+    const s = String(status || '').trim().toLowerCase();
+    return [
+        'menunggu verifikasi',
+        'menunggu_verifikasi',
+        'menunggu persetujuan',
+        'menunggu_persetujuan',
+        'pending',
+    ].includes(s);
+}
+
+function statusBadgeClass(status) {
+    const s = String(status || '').trim().toLowerCase();
+    if (isPendingStatus(s)) {
+        return 'bg-amber-900/40 text-amber-400 border border-amber-700/40';
+    }
+    if (s.includes('selesai') || s.includes('disetujui') || s.includes('diverifikasi')) {
+        return 'bg-emerald-900/40 text-emerald-300 border border-emerald-700/40';
+    }
+    if (s.includes('tolak') || s.includes('batal')) {
+        return 'bg-red-900/40 text-red-400 border border-red-700/40';
+    }
+    return 'bg-gray-800 text-gray-300 border border-gray-700';
+}
+
+function formatApiError(data, fallback) {
+    if (data?.errors && typeof data.errors === 'object') {
+        const list = Object.values(data.errors).flat();
+        if (list.length) return list.join('\n');
+    }
+    return data?.message || fallback;
+}
+
+async function fetchJson(url, options = {}) {
+    const res = await fetch(url, {
+        credentials: 'same-origin',
+        ...options,
+    });
+    const json = await res.json().catch(() => null);
+    return { res, json };
+}
+
+function renderSelectOptions(selectId, items, placeholder, selectedId, labelFn) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    const options = [`<option value="">${esc(placeholder)}</option>`];
+    items.forEach(item => {
+        const selected = String(item.id) === String(selectedId ?? '') ? 'selected' : '';
+        options.push(`<option value="${esc(item.id)}" ${selected}>${esc(labelFn(item))}</option>`);
+    });
+    select.innerHTML = options.join('');
+}
+
+function labelGudang(w) {
+    const kode = w.kode_gudang ? `${w.kode_gudang} - ` : '';
+    const stok = w.stok_saat_ini !== undefined && w.stok_saat_ini !== null
+        ? ` (Stok: ${formatKg(w.stok_saat_ini)} Kg)`
+        : '';
+    return kode + (w.nama_gudang || `Gudang #${w.id}`) + stok;
+}
+
+function labelVarietas(v) {
+    const kode = v.kode_jenis ? `${v.kode_jenis} - ` : '';
+    const kualitas = v.kualitas ? ` (${v.kualitas})` : '';
+    return kode + (v.nama_jenis || `Varietas #${v.id}`) + kualitas;
+}
+
+async function ensureMasterDataLoaded() {
+    if (!daftarGudangCache.length) {
+        try {
+            const { res, json } = await fetchJson('/api/gudang', { headers: apiHeaders(false) });
+            if (res.ok) {
+                daftarGudangCache = Array.isArray(json) ? json : (Array.isArray(json?.data) ? json.data : []);
+            }
+        } catch (err) { /* biarkan kosong agar user bisa refresh */ }
+    }
+    if (!daftarVarietasCache.length) {
+        try {
+            const { res, json } = await fetchJson('/api/jenis-beras', { headers: apiHeaders(false) });
+            if (res.ok) {
+                daftarVarietasCache = Array.isArray(json) ? json : (Array.isArray(json?.data) ? json.data : []);
+            }
+        } catch (err) { /* biarkan kosong agar user bisa refresh */ }
+    }
 }
 
 function muatUlangVerifikasi() {
@@ -148,44 +322,169 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('setoran-aksi')?.addEventListener('change', function () {
         document.getElementById('fields-setoran-aktual').style.display =
-            this.value === 'verifikasi' ? 'block' : 'none';
+            this.value === 'approve' ? 'block' : 'none';
+    });
+
+    document.getElementById('penarikan-aksi')?.addEventListener('change', function () {
+        document.getElementById('fields-penarikan-approve').style.display =
+            this.value === 'approve' ? 'block' : 'none';
+    });
+
+    document.getElementById('setoran-gabah-aktual')?.addEventListener('input', function () {
+        const val = Number(this.value);
+        if (Number.isFinite(val) && val > 0) {
+            document.getElementById('setoran-hasil-beras').value = (val * activeSetoranYieldRate).toFixed(2);
+        }
     });
 
     document.getElementById('form-proses-setoran')?.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('btn-submit-setoran');
         const id = document.getElementById('setoran-id').value;
-        const payload = {
-            aksi: document.getElementById('setoran-aksi').value,
-            gudang_id: document.getElementById('setoran-gudang-id').value || null,
-            berat_gabah_aktual: document.getElementById('setoran-gabah-aktual').value || null,
-            hasil_beras: document.getElementById('setoran-hasil-beras').value || null,
-            catatan: document.getElementById('setoran-catatan').value || null,
-        };
+        const action = document.getElementById('setoran-aksi').value;
+        const notes = document.getElementById('setoran-catatan').value.trim() || null;
 
-        const res = await fetch(`/api/setoran-gabah/${id}/proses`, {
-            method: 'POST',
-            headers: apiHeaders(),
-            body: JSON.stringify(payload)
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            alert(data.message || 'Gagal memproses setoran.');
-            return;
+        let payload = { action, notes };
+
+        if (action === 'approve') {
+            const warehouseId = document.getElementById('setoran-gudang-id').value;
+            const actualGabahKg = Number(document.getElementById('setoran-gabah-aktual').value);
+            const riceYieldKg = Number(document.getElementById('setoran-hasil-beras').value);
+            const processedDate = document.getElementById('setoran-tanggal-proses').value || null;
+
+            if (!warehouseId) {
+                alert('Pilih gudang tujuan terlebih dahulu.');
+                return;
+            }
+            if (!Number.isFinite(actualGabahKg) || actualGabahKg < 1) {
+                alert('Berat gabah aktual minimal 1 Kg.');
+                return;
+            }
+            if (!Number.isFinite(riceYieldKg) || riceYieldKg < 0.1) {
+                alert('Hasil beras minimal 0,1 Kg.');
+                return;
+            }
+
+            payload = {
+                action,
+                warehouse_id: Number(warehouseId),
+                actual_gabah_kg: actualGabahKg,
+                rice_yield_kg: riceYieldKg,
+                processed_date: processedDate,
+                notes,
+            };
         }
-        alert('Setoran berhasil diproses.');
-        tutupModalSetoran();
-        muatAntreanSetoran();
+
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        try {
+            const { res, json } = await fetchJson(`/api/setoran-gabah/${id}/proses`, {
+                method: 'POST',
+                headers: apiHeaders(true),
+                body: JSON.stringify(payload),
+            });
+            if (!res.ok) {
+                alert(formatApiError(json, `Gagal memproses setoran (HTTP ${res.status}).`));
+                return;
+            }
+            alert(json?.message || 'Setoran berhasil diproses.');
+            tutupModalSetoran();
+            muatUlangVerifikasi();
+        } catch (err) {
+            alert('Terjadi kesalahan jaringan saat memproses setoran.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Simpan';
+        }
+    });
+
+    document.getElementById('form-proses-penarikan')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit-penarikan');
+        const id = document.getElementById('penarikan-id').value;
+        const action = document.getElementById('penarikan-aksi').value;
+        const decisionNotes = document.getElementById('penarikan-catatan').value.trim() || null;
+
+        let payload = { action, decision_notes: decisionNotes };
+
+        if (action === 'approve') {
+            const warehouseId = document.getElementById('penarikan-gudang-id').value;
+            const jenisBerasId = document.getElementById('penarikan-jenis-beras-id').value;
+
+            if (!warehouseId) {
+                alert('Pilih gudang sumber terlebih dahulu.');
+                return;
+            }
+            if (!jenisBerasId) {
+                alert('Pilih jenis beras terlebih dahulu.');
+                return;
+            }
+
+            payload = {
+                action,
+                warehouse_id: Number(warehouseId),
+                jenis_beras_id: Number(jenisBerasId),
+                decision_notes: decisionNotes,
+            };
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        try {
+            const { res, json } = await fetchJson(`/api/penarikan-beras/${id}/proses`, {
+                method: 'POST',
+                headers: apiHeaders(true),
+                body: JSON.stringify(payload),
+            });
+            if (!res.ok) {
+                alert(formatApiError(json, `Gagal memproses penarikan (HTTP ${res.status}).`));
+                return;
+            }
+            alert(json?.message || 'Penarikan berhasil diproses.');
+            tutupModalPenarikan();
+            muatUlangVerifikasi();
+        } catch (err) {
+            alert('Terjadi kesalahan jaringan saat memproses penarikan.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Simpan';
+        }
     });
 });
 
 async function muatAntreanSetoran() {
     const tbody = document.getElementById('tbody-verifikasi-setoran');
+    const badge = document.getElementById('badge-setoran-count');
+
+    if (!getApiToken()) {
+        badge.textContent = 'Error 401';
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Token API tidak ditemukan pada akun aktif. Silakan keluar dan masuk kembali.</td></tr>`;
+        return;
+    }
+
     try {
-        const res = await fetch('/api/setoran-gabah', { headers: { 'Accept': 'application/json' } });
-        const json = await res.json();
-        const rows = Array.isArray(json) ? json : (json.data || []);
+        const { res, json } = await fetchJson('/api/setoran-gabah', {
+            headers: apiHeaders(false),
+        });
+
+        if (!res.ok) {
+            const msg = formatApiError(json, res.statusText || 'Akses API ditolak');
+            badge.textContent = `Error ${res.status}`;
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat setoran (HTTP ${res.status}): ${esc(msg)}</td></tr>`;
+            return;
+        }
+
+        const rows = Array.isArray(json) ? json : (Array.isArray(json?.data) ? json.data : []);
+        daftarSetoranCache = rows;
+        if (Array.isArray(json?.warehouses) && json.warehouses.length) {
+            daftarGudangCache = json.warehouses;
+        }
+        if (Array.isArray(json?.varieties) && json.varieties.length) {
+            daftarVarietasCache = json.varieties;
+        }
+
         const pending = rows.filter(r => isPendingStatus(r.status));
-        document.getElementById('badge-setoran-count').textContent = `${pending.length} Menunggu`;
+        badge.textContent = `${pending.length} Menunggu`;
 
         if (!rows.length) {
             tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada pengajuan setoran gabah.</td></tr>`;
@@ -193,44 +492,87 @@ async function muatAntreanSetoran() {
         }
 
         tbody.innerHTML = rows.map(item => {
+            const kode = item.deposit_code ?? ('STR-' + item.id);
+            const tanggal = formatTanggal(item.deposit_date ?? item.created_at);
+            const namaPetani = item.farmer?.name ?? 'Petani';
+            const varietas = item.jenis_beras?.nama_jenis ?? item.jenisBeras?.nama_jenis ?? '-';
+            const gudang = item.warehouse?.nama_gudang ?? 'Gudang menunggu penentuan';
+            const perkiraan = item.estimated_gabah_kg ?? 0;
+            const aktual = item.actual_gabah_kg !== null && item.actual_gabah_kg !== undefined
+                ? `<div class="text-xs text-gray-400">Aktual: ${formatKg(item.actual_gabah_kg)} Kg</div>`
+                : '';
+            const hasilBeras = item.rice_yield_kg !== null && item.rice_yield_kg !== undefined
+                ? `<div class="text-xs text-emerald-400">Beras: ${formatKg(item.rice_yield_kg)} Kg</div>`
+                : '';
+
             const pendingRow = isPendingStatus(item.status);
             const aksiHtml = IS_ADMIN_PANTAU
                 ? `<span class="text-xs text-gray-400">Pantau saja</span>`
                 : (pendingRow
-                    ? `<button type="button" onclick="bukaModalSetoran(${item.id}, ${Number(item.perkiraan_berat_gabah ?? item.berat_gabah ?? 0)})" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Proses</button>`
+                    ? `<button type="button" onclick="bukaModalSetoran(${Number(item.id)})" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Proses</button>`
                     : `<span class="text-xs text-gray-500">Selesai</span>`);
 
             return `
                 <tr class="hover:bg-white/[0.02]">
-                    <td class="py-3 px-2">
-                        <div class="font-mono text-white font-medium">${item.kode_setoran ?? ('STR-' + item.id)}</div>
-                        <div class="text-xs text-gray-500">${item.tanggal_setor ?? (item.created_at ? String(item.created_at).slice(0, 10) : '-')}</div>
+                    <td class="py-3 px-2 whitespace-nowrap">
+                        <div class="font-mono text-white font-medium">${esc(kode)}</div>
+                        <div class="text-xs text-gray-500">${esc(tanggal)}</div>
                     </td>
                     <td class="py-3 px-2">
-                        <div class="text-white">${item.petani?.nama ?? item.nama_petani ?? 'Petani'}</div>
-                        <div class="text-xs text-gray-500">${item.jenis_beras?.nama ?? item.varietas ?? '-'}</div>
+                        <div class="text-white">${esc(namaPetani)}</div>
+                        <div class="text-xs text-gray-400">${esc(varietas)} &bull; ${esc(gudang)}</div>
                     </td>
-                    <td class="py-3 px-2 text-white">${item.perkiraan_berat_gabah ?? item.berat_gabah ?? 0} Kg</td>
-                    <td class="py-3 px-2">
-                        <span class="px-2.5 py-1 text-xs rounded-full bg-amber-900/40 text-amber-400 border border-amber-700/40">${item.status}</span>
+                    <td class="py-3 px-2 text-white whitespace-nowrap">
+                        <div>${formatKg(perkiraan)} Kg</div>
+                        ${aktual}
+                        ${hasilBeras}
                     </td>
-                    <td class="py-3 px-2 text-right">${aksiHtml}</td>
+                    <td class="py-3 px-2 whitespace-nowrap">
+                        <span class="px-2.5 py-1 text-xs rounded-full ${statusBadgeClass(item.status)}">${esc(item.status)}</span>
+                    </td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap">${aksiHtml}</td>
                 </tr>
             `;
         }).join('');
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat data setoran.</td></tr>`;
+        badge.textContent = 'Error';
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat data setoran (kesalahan jaringan/format JSON).</td></tr>`;
     }
 }
 
 async function muatAntreanPenarikan() {
     const tbody = document.getElementById('tbody-verifikasi-penarikan');
+    const badge = document.getElementById('badge-penarikan-count');
+
+    if (!getApiToken()) {
+        badge.textContent = 'Error 401';
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Token API tidak ditemukan pada akun aktif. Silakan keluar dan masuk kembali.</td></tr>`;
+        return;
+    }
+
     try {
-        const res = await fetch('/api/penarikan-beras', { headers: { 'Accept': 'application/json' } });
-        const json = await res.json();
-        const rows = Array.isArray(json) ? json : (json.data || []);
+        const { res, json } = await fetchJson('/api/penarikan-beras', {
+            headers: apiHeaders(false),
+        });
+
+        if (!res.ok) {
+            const msg = formatApiError(json, res.statusText || 'Akses API ditolak');
+            badge.textContent = `Error ${res.status}`;
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat penarikan (HTTP ${res.status}): ${esc(msg)}</td></tr>`;
+            return;
+        }
+
+        const rows = Array.isArray(json) ? json : (Array.isArray(json?.data) ? json.data : []);
+        daftarPenarikanCache = rows;
+        if (Array.isArray(json?.warehouses) && json.warehouses.length) {
+            daftarGudangCache = json.warehouses;
+        }
+        if (Array.isArray(json?.varieties) && json.varieties.length) {
+            daftarVarietasCache = json.varieties;
+        }
+
         const pending = rows.filter(r => isPendingStatus(r.status));
-        document.getElementById('badge-penarikan-count').textContent = `${pending.length} Menunggu`;
+        badge.textContent = `${pending.length} Menunggu`;
 
         if (!rows.length) {
             tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada pengajuan penarikan beras.</td></tr>`;
@@ -238,38 +580,65 @@ async function muatAntreanPenarikan() {
         }
 
         tbody.innerHTML = rows.map(item => {
+            const kode = item.request_code ?? ('PNR-' + item.id);
+            const tanggal = formatTanggal(item.request_date ?? item.created_at);
+            const namaPetani = item.farmer?.name ?? 'Petani';
+            const jumlah = item.requested_kg ?? 0;
+
             const pendingRow = isPendingStatus(item.status);
             const aksiHtml = IS_ADMIN_PANTAU
                 ? `<span class="text-xs text-gray-400">Pantau saja</span>`
                 : (pendingRow
-                    ? `<button type="button" onclick="prosesPenarikan(${item.id}, 'setujui')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Setujui</button>
-                       <button type="button" onclick="prosesPenarikan(${item.id}, 'tolak')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-700 text-red-400 hover:bg-red-900/30">Tolak</button>`
+                    ? `<button type="button" onclick="bukaModalPenarikan(${Number(item.id)}, 'approve')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Setujui</button>
+                       <button type="button" onclick="bukaModalPenarikan(${Number(item.id)}, 'reject')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-700 text-red-400 hover:bg-red-900/30">Tolak</button>`
                     : `<span class="text-xs text-gray-500">Selesai</span>`);
 
             return `
                 <tr class="hover:bg-white/[0.02]">
-                    <td class="py-3 px-2">
-                        <div class="font-mono text-white font-medium">${item.kode_penarikan ?? ('PNR-' + item.id)}</div>
-                        <div class="text-xs text-gray-500">${item.tanggal_penarikan ?? (item.created_at ? String(item.created_at).slice(0, 10) : '-')}</div>
+                    <td class="py-3 px-2 whitespace-nowrap">
+                        <div class="font-mono text-white font-medium">${esc(kode)}</div>
+                        <div class="text-xs text-gray-500">${esc(tanggal)}</div>
                     </td>
-                    <td class="py-3 px-2 text-white">${item.petani?.nama ?? item.nama_petani ?? 'Petani'}</td>
-                    <td class="py-3 px-2 text-white">${item.jumlah_beras ?? 0} Kg</td>
-                    <td class="py-3 px-2">
-                        <span class="px-2.5 py-1 text-xs rounded-full bg-amber-900/40 text-amber-400 border border-amber-700/40">${item.status}</span>
+                    <td class="py-3 px-2 text-white">${esc(namaPetani)}</td>
+                    <td class="py-3 px-2 text-white whitespace-nowrap">${formatKg(jumlah)} Kg</td>
+                    <td class="py-3 px-2 whitespace-nowrap">
+                        <span class="px-2.5 py-1 text-xs rounded-full ${statusBadgeClass(item.status)}">${esc(item.status)}</span>
                     </td>
-                    <td class="py-3 px-2 text-right space-x-1">${aksiHtml}</td>
+                    <td class="py-3 px-2 text-right whitespace-nowrap space-x-1">${aksiHtml}</td>
                 </tr>
             `;
         }).join('');
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat data penarikan.</td></tr>`;
+        badge.textContent = 'Error';
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat data penarikan (kesalahan jaringan/format JSON).</td></tr>`;
     }
 }
 
-function bukaModalSetoran(id, perkiraan) {
-    document.getElementById('setoran-id').value = id;
+async function bukaModalSetoran(id) {
+    const item = daftarSetoranCache.find(r => Number(r.id) === Number(id));
+    if (!item) return;
+
+    await ensureMasterDataLoaded();
+
+    const kode = item.deposit_code ?? ('STR-' + item.id);
+    const namaPetani = item.farmer?.name ?? 'Petani';
+    const varietas = item.jenis_beras?.nama_jenis ?? item.jenisBeras?.nama_jenis ?? '-';
+    const perkiraan = Number(item.estimated_gabah_kg ?? 0);
+    const rawRate = Number(item.jenis_beras?.default_yield_rate ?? item.jenisBeras?.default_yield_rate ?? 0.64);
+    activeSetoranYieldRate = rawRate > 0 ? (rawRate > 1 ? rawRate / 100 : rawRate) : 0.64;
+
+    document.getElementById('setoran-id').value = item.id;
+    document.getElementById('setoran-aksi').value = 'approve';
+    document.getElementById('fields-setoran-aktual').style.display = 'block';
+    document.getElementById('modal-setoran-info').textContent =
+        `${kode} • ${namaPetani} • ${varietas} (Perkiraan ${formatKg(perkiraan)} Kg, rendemen acuan ${(activeSetoranYieldRate * 100).toFixed(1)}%)`;
+
+    renderSelectOptions('setoran-gudang-id', daftarGudangCache, '-- Pilih Gudang Tujuan --', item.warehouse_id ?? '', labelGudang);
     document.getElementById('setoran-gabah-aktual').value = perkiraan;
-    document.getElementById('setoran-hasil-beras').value = (perkiraan * 0.64).toFixed(1);
+    document.getElementById('setoran-hasil-beras').value = (perkiraan * activeSetoranYieldRate).toFixed(2);
+    document.getElementById('setoran-tanggal-proses').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('setoran-catatan').value = '';
+
     const modal = document.getElementById('modal-proses-setoran');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
@@ -281,19 +650,35 @@ function tutupModalSetoran() {
     modal.classList.remove('flex');
 }
 
-async function prosesPenarikan(id, aksi) {
-    if (!confirm(`Yakin ingin ${aksi} penarikan ini?`)) return;
-    const res = await fetch(`/api/penarikan-beras/${id}/proses`, {
-        method: 'POST',
-        headers: apiHeaders(),
-        body: JSON.stringify({ aksi })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-        alert(data.message || 'Gagal memproses penarikan.');
-        return;
-    }
-    alert(`Penarikan berhasil di-${aksi}.`);
-    muatAntreanPenarikan();
+async function bukaModalPenarikan(id, defaultAction = 'approve') {
+    const item = daftarPenarikanCache.find(r => Number(r.id) === Number(id));
+    if (!item) return;
+
+    await ensureMasterDataLoaded();
+
+    const kode = item.request_code ?? ('PNR-' + item.id);
+    const namaPetani = item.farmer?.name ?? 'Petani';
+    const jumlah = Number(item.requested_kg ?? 0);
+
+    document.getElementById('penarikan-id').value = item.id;
+    document.getElementById('penarikan-aksi').value = defaultAction;
+    document.getElementById('fields-penarikan-approve').style.display =
+        defaultAction === 'approve' ? 'block' : 'none';
+    document.getElementById('modal-penarikan-info').textContent =
+        `${kode} • ${namaPetani} • Diminta ${formatKg(jumlah)} Kg` + (item.notes ? ` • Catatan: ${item.notes}` : '');
+
+    renderSelectOptions('penarikan-gudang-id', daftarGudangCache, '-- Pilih Gudang Sumber --', item.warehouse_id ?? '', labelGudang);
+    renderSelectOptions('penarikan-jenis-beras-id', daftarVarietasCache, '-- Pilih Jenis Beras --', item.jenis_beras_id ?? '', labelVarietas);
+    document.getElementById('penarikan-catatan').value = '';
+
+    const modal = document.getElementById('modal-proses-penarikan');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function tutupModalPenarikan() {
+    const modal = document.getElementById('modal-proses-penarikan');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
 }
 </script>

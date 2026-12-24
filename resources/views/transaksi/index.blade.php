@@ -13,7 +13,7 @@
 
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
   <!-- Form Create & Update Transaksi -->
-  <div class="lg:col-span-4 bg-surface border border-outline-variant rounded-md p-6 flex flex-col gap-4">
+  <div class="lg:col-span-4 bg-surface border border-outline-variant rounded-md p-6 flex flex-col gap-4" style="min-width: 0;">
     <div class="flex items-center justify-between">
       <h2 id="trx-form-title" class="font-title text-title-lg text-on-surface">Catat Transaksi Baru</h2>
       <button type="button" id="btn-batal-trx" onclick="resetFormTrx()" hidden class="font-label text-label-sm text-error hover:underline">Batal Edit</button>
@@ -23,36 +23,36 @@
       <input type="hidden" id="trx_id">
       <label class="flex flex-col gap-1">
         <span class="font-label text-label-md text-on-surface">Tanggal Transaksi</span>
-        <input type="date" id="trx_tanggal" value="{{ date('Y-m-d') }}" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
+        <input type="date" id="trx_tanggal" value="{{ date('Y-m-d') }}" required class="w-full px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
       </label>
       <label class="flex flex-col gap-1">
         <span class="font-label text-label-md text-on-surface">Jenis Transaksi</span>
-        <select id="trx_tipe" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
+        <select id="trx_tipe" required class="w-full px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
           <option value="masuk">Penerimaan Beras (Masuk)</option>
           <option value="keluar">Penyaluran / Penarikan (Keluar)</option>
         </select>
       </label>
       <label class="flex flex-col gap-1">
         <span class="font-label text-label-md text-on-surface">Gudang</span>
-        <select id="trx_gudang" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
+        <select id="trx_gudang" required class="w-full px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
           <option value="Lumbung Desa Melati (Utama)">Lumbung Desa Melati (Utama)</option>
           <option value="Lumbung Desa Mawar (Timur)">Lumbung Desa Mawar (Timur)</option>
         </select>
       </label>
       <label class="flex flex-col gap-1">
         <span class="font-label text-label-md text-on-surface">Jenis Beras</span>
-        <select id="trx_beras" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
+        <select id="trx_beras" required class="w-full px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
           <option value="Beras Medium IR64">Beras Medium IR64</option>
           <option value="Beras Premium Inpari 32">Beras Premium Inpari 32</option>
         </select>
       </label>
       <label class="flex flex-col gap-1">
         <span class="font-label text-label-md text-on-surface">Berat Bersih (Kg)</span>
-        <input type="number" id="trx_berat" min="1" step="0.5" placeholder="Contoh: 150" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-mono text-mono-md">
+        <input type="number" id="trx_berat" min="1" step="0.5" placeholder="Contoh: 150" required class="w-full px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-mono text-mono-md">
       </label>
       <label class="flex flex-col gap-1">
         <span class="font-label text-label-md text-on-surface">Keterangan / Nama Petani atau Penerima</span>
-        <input type="text" id="trx_keterangan" placeholder="Setoran gabah Bpk. Budi Santoso" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
+        <input type="text" id="trx_keterangan" placeholder="Setoran gabah Bpk. Budi Santoso" required class="w-full px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
       </label>
       <button type="submit" id="btn-submit-trx" class="w-full px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors">
         Simpan Transaksi
@@ -61,7 +61,7 @@
   </div>
 
   <!-- Tabel Read, Update, Delete Transaksi -->
-  <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden">
+  <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden" style="min-width: 0;">
     <div class="p-5 border-b border-outline-variant flex items-center justify-between">
       <h2 class="font-title text-title-lg text-on-surface">Riwayat Transaksi Gudang</h2>
       <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">CRUD Transaksi</span>
@@ -82,9 +82,12 @@
     </div>
   </div>
 </section>
-@endsection
 
-@include('pengurus.partials.verifikasi-pengajuan')
+{{-- Panel Verifikasi Pengajuan Petani --}}
+<div class="w-full flex flex-col gap-6" style="min-width: 0;">
+  @include('pengurus.partials.verifikasi-pengajuan')
+</div>
+@endsection
 
 @push('scripts')
 <script>
