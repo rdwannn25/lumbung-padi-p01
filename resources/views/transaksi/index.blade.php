@@ -84,6 +84,8 @@
 </section>
 @endsection
 
+@include('pengurus.partials.verifikasi-pengajuan')
+
 @push('scripts')
 <script>
 let daftarTransaksi = [
