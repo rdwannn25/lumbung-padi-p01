@@ -8,9 +8,7 @@
 
 @section('content')
 
-  {{-- ===================================================================== --}}
-  {{-- 1. DASHBOARD PETANI (LAPORAN RINGKASAN & GRAFIK)                      --}}
-  {{-- ===================================================================== --}}
+  {{-- 1. DASHBOARD PETANI --}}
   @if($role === 'petani')
     <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
       <div class="flex flex-col gap-1">
@@ -37,7 +35,6 @@
       </div>
     </header>
 
-    <!-- KPI Cards Petani -->
     <section aria-label="Ringkasan Simpanan Petani" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
       <article class="bg-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 h-full">
         <header class="flex items-center justify-between gap-2">
@@ -76,7 +73,6 @@
       </article>
     </section>
 
-    <!-- Laporan Ringkas & Grafik Tren Petani -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
       <div class="lg:col-span-7 bg-surface border border-outline-variant rounded-md overflow-hidden flex flex-col">
         <div class="p-5 border-b border-outline-variant flex items-center justify-between gap-3">
@@ -141,9 +137,7 @@
       </div>
     </section>
 
-  {{-- ===================================================================== --}}
-  {{-- 2. DASHBOARD PENGURUS LUMBUNG (LAPORAN OPERASIONAL & GRAFIK)          --}}
-  {{-- ===================================================================== --}}
+  {{-- 2. DASHBOARD PENGURUS LUMBUNG --}}
   @elseif(in_array($role, ['pengurus_lumbung', 'petugas']))
     <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
       <div class="flex flex-col gap-1">
@@ -156,8 +150,8 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <input type="date" id="tanggal_awal" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-body text-body-sm">
-        <input type="date" id="tanggal_akhir" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-body text-body-sm">
+        <input type="date" id="tanggal_awal" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low font-body text-body-sm">
+        <input type="date" id="tanggal_akhir" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low font-body text-body-sm">
         <button onclick="muatRekap()" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors">
           <span>Filter Rekap</span>
         </button>
@@ -242,9 +236,7 @@
       </div>
     </section>
 
-  {{-- ===================================================================== --}}
-  {{-- 3. DASHBOARD ADMIN DESA (LAPORAN EKSEKUTIF & AUDIT)                   --}}
-  {{-- ===================================================================== --}}
+  {{-- 3. DASHBOARD ADMIN DESA --}}
   @else
     <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
       <div class="flex flex-col gap-1">
@@ -260,8 +252,8 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <input type="date" id="tanggal_awal" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-body text-body-sm">
-        <input type="date" id="tanggal_akhir" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-body text-body-sm">
+        <input type="date" id="tanggal_awal" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low font-body text-body-sm">
+        <input type="date" id="tanggal_akhir" class="px-3 py-2 rounded-DEFAULT border border-outline-variant bg-surface-container-low font-body text-body-sm">
         <button onclick="muatRekap()" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors">
           <span>Perbarui Data</span>
         </button>
@@ -358,39 +350,78 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-// Grafik Tren Petani
+function getChartPalette() {
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  return {
+    masuk: isDark ? '#A7D156' : '#385A12',
+    keluar: isDark ? '#E5A93C' : '#B45309',
+    tick: isDark ? '#9CA8A0' : '#516055',
+    grid: isDark ? '#233027' : '#D3D9CC',
+  };
+}
+
+function buildChartOptions(p) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: p.tick }, grid: { color: p.grid } },
+      y: { ticks: { color: p.tick }, grid: { color: p.grid } },
+    },
+  };
+}
+
+const initPalette = getChartPalette();
+let chartPetani = null;
+let chartLumbung = null;
+
 const ctxPetani = document.getElementById('chart-petani');
 if (ctxPetani) {
-  new Chart(ctxPetani, {
+  chartPetani = new Chart(ctxPetani, {
     type: 'bar',
     data: {
       labels: ['27 Okt', '19 Nov', '08 Des'],
       datasets: [
-        { label: 'Gabah Masuk (Kg)', data: [300, 450, 500], backgroundColor: '#D97706', borderRadius: 6 },
-        { label: 'Hasil Beras (Kg)', data: [190, 285, 325], backgroundColor: '#15803D', borderRadius: 6 }
+        { label: 'Gabah Masuk (Kg)', data: [300, 450, 500], backgroundColor: initPalette.keluar, borderRadius: 6 },
+        { label: 'Hasil Beras (Kg)', data: [190, 285, 325], backgroundColor: initPalette.masuk, borderRadius: 6 }
       ]
     },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    options: buildChartOptions(initPalette)
   });
 }
 
-// Grafik Tren Pengurus & Admin Desa
 const ctxLumbung = document.getElementById('chart-lumbung');
 if (ctxLumbung) {
-  new Chart(ctxLumbung, {
+  chartLumbung = new Chart(ctxLumbung, {
     type: 'bar',
     data: {
       labels: ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
       datasets: [
-        { label: 'Penerimaan (Masuk)', data: [850, 1100, 950, 1300, 1450, 1600], backgroundColor: '#15803D', borderRadius: 6 },
-        { label: 'Penyaluran / Penarikan (Keluar)', data: [600, 750, 820, 900, 1050, 1150], backgroundColor: '#D97706', borderRadius: 6 }
+        { label: 'Penerimaan (Masuk)', data: [850, 1100, 950, 1300, 1450, 1600], backgroundColor: initPalette.masuk, borderRadius: 6 },
+        { label: 'Penyaluran / Penarikan (Keluar)', data: [600, 750, 820, 900, 1050, 1150], backgroundColor: initPalette.keluar, borderRadius: 6 }
       ]
     },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    options: buildChartOptions(initPalette)
   });
 }
 
-// Muat Data Rekap Gudang (Read-Only Report)
+window.addEventListener('eleuit-theme-change', function () {
+  const p = getChartPalette();
+  if (chartPetani) {
+    chartPetani.data.datasets[0].backgroundColor = p.keluar;
+    chartPetani.data.datasets[1].backgroundColor = p.masuk;
+    chartPetani.options = buildChartOptions(p);
+    chartPetani.update();
+  }
+  if (chartLumbung) {
+    chartLumbung.data.datasets[0].backgroundColor = p.masuk;
+    chartLumbung.data.datasets[1].backgroundColor = p.keluar;
+    chartLumbung.options = buildChartOptions(p);
+    chartLumbung.update();
+  }
+});
+
 function muatRekap() {
   const tabelRekap = document.getElementById('tabel-rekap');
   if (!tabelRekap) return;

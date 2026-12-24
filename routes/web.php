@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LaporanDesaController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,9 +18,10 @@ Route::get('/', function () {
     $totalKeluar = 0;
     $totalTransaksi = 0;
     $listGudang = [];
-    $listJenisBeras = [];$listTransaksi = [];
+    $listJenisBeras = [];
+    $listTransaksi = [];
 
-    $buatItemAman = function (array$data) {
+    $buatItemAman = function (array $data) {
         return new class($data) extends \ArrayObject {
             public function __construct(array $items)
             {
@@ -49,54 +51,63 @@ Route::get('/', function () {
     };
 
     try {
-        $tabelTransaksi = Schema::hasTable('transaksi_beras') ? 'transaksi_beras' : (Schema::hasTable('transaksis') ? 'transaksis' : null);$kolomTipe = null;
+        $tabelTransaksi = Schema::hasTable('transaksi_beras')
+            ? 'transaksi_beras'
+            : (Schema::hasTable('transaksis') ? 'transaksis' : null);
+        $kolomTipe = null;
         $kolomBerat = null;
 
         if ($tabelTransaksi) {
             $totalTransaksi = DB::table($tabelTransaksi)->count();
             $kolom = Schema::getColumnListing($tabelTransaksi);
-            $kolomTipe = collect(['jenis_transaksi', 'tipe', 'jenis'])->first(fn ($c) => in_array($c,$kolom));
-            $kolomBerat = collect(['jumlah_kg', 'berat_kg', 'berat', 'jumlah', 'kuantitas'])->first(fn ($c) => in_array($c,$kolom));
+            $kolomTipe = collect(['jenis_transaksi', 'tipe', 'jenis'])->first(fn ($c) => in_array($c, $kolom));
+            $kolomBerat = collect(['jumlah_kg', 'berat_kg', 'berat', 'jumlah', 'kuantitas'])->first(fn ($c) => in_array($c, $kolom));
 
-            if ($kolomTipe &&$kolomBerat) {
+            if ($kolomTipe && $kolomBerat) {
                 $totalMasuk = (float) DB::table($tabelTransaksi)->whereIn($kolomTipe, ['masuk', 'MASUK', 'in'])->sum($kolomBerat);
                 $totalKeluar = (float) DB::table($tabelTransaksi)->whereIn($kolomTipe, ['keluar', 'KELUAR', 'out'])->sum($kolomBerat);
             }
 
-            $listTransaksi = DB::table($tabelTransaksi)->latest('id')->limit(5)->get()->map(function ($t) use ($buatItemAman, $kolomTipe,$kolomBerat) {
-                $arr = (array)$t;
-                $arr['tipe'] =$kolomTipe ? ($arr[$kolomTipe] ?? 'masuk') : 'masuk';
-                $arr['jenis_transaksi'] =$arr['tipe'];
-                $arr['berat'] =$kolomBerat ? ($arr[$kolomBerat] ?? 0) : 0;
-                $arr['jumlah_kg'] =$arr['berat'];
+            $listTransaksi = DB::table($tabelTransaksi)->latest('id')->limit(5)->get()->map(function ($t) use ($buatItemAman, $kolomTipe, $kolomBerat) {
+                $arr = (array) $t;
+                $arr['tipe'] = $kolomTipe ? ($arr[$kolomTipe] ?? 'masuk') : 'masuk';
+                $arr['jenis_transaksi'] = $arr['tipe'];
+                $arr['berat'] = $kolomBerat ? ($arr[$kolomBerat] ?? 0) : 0;
+                $arr['jumlah_kg'] = $arr['berat'];
                 return $buatItemAman($arr);
             })->all();
         }
 
-        $tabelGudang = Schema::hasTable('gudangs') ? 'gudangs' : (Schema::hasTable('gudang') ? 'gudang' : null);
+        $tabelGudang = Schema::hasTable('gudangs')
+            ? 'gudangs'
+            : (Schema::hasTable('gudang') ? 'gudang' : null);
+
         if ($tabelGudang) {
             $gudangs = DB::table($tabelGudang)->get();
-            $totalGudang =$gudangs->count();
+            $totalGudang = $gudangs->count();
 
-            foreach ($gudangs as $g) {$masukGudang = 0;
+            foreach ($gudangs as $g) {
+                $masukGudang = 0;
                 $keluarGudang = 0;
-                if ($tabelTransaksi &&$kolomTipe && $kolomBerat && isset($g->id)) {
-                    $masukGudang = (float) DB::table($tabelTransaksi)->where('gudang_id', $g->id)->whereIn($kolomTipe, ['masuk', 'MASUK', 'in'])->sum($kolomBerat);$keluarGudang = (float) DB::table($tabelTransaksi)->where('gudang_id',$g->id)->whereIn($kolomTipe, ['keluar', 'KELUAR', 'out'])->sum($kolomBerat);
+                if ($tabelTransaksi && $kolomTipe && $kolomBerat && isset($g->id)) {
+                    $masukGudang = (float) DB::table($tabelTransaksi)->where('gudang_id', $g->id)->whereIn($kolomTipe, ['masuk', 'MASUK', 'in'])->sum($kolomBerat);
+                    $keluarGudang = (float) DB::table($tabelTransaksi)->where('gudang_id', $g->id)->whereIn($kolomTipe, ['keluar', 'KELUAR', 'out'])->sum($kolomBerat);
                 }
 
                 $stokAwal = (float) ($g->stok_awal ?? 0);
-                $sisaStok = isset($g->sisa_stok) ? (float) $g->sisa_stok : ($stokAwal + $masukGudang -$keluarGudang);
+                $sisaStok = isset($g->sisa_stok) ? (float) $g->sisa_stok : ($stokAwal + $masukGudang - $keluarGudang);
                 $batasMin = (float) ($g->batas_minimum ?? 0);
                 $kapasitas = (float) ($g->kapasitas ?? $g->kapasitas_kg ?? $g->kapasitas_maksimal ?? max($sisaStok * 2, 1000));
-                $persen =$kapasitas > 0 ? min(100, round(($sisaStok / $kapasitas) * 100)) : 0;
-                $kritis = $sisaStok <$batasMin;
+                $persen = $kapasitas > 0 ? min(100, round(($sisaStok / $kapasitas) * 100)) : 0;
+                $kritis = $sisaStok < $batasMin;
 
-                $totalCadangan +=$sisaStok;
-                $totalKapasitas +=$kapasitas;
-                if ($kritis) {$gudangKritis++;
+                $totalCadangan += $sisaStok;
+                $totalKapasitas += $kapasitas;
+                if ($kritis) {
+                    $gudangKritis++;
                 }
 
-                $listGudang[] =$buatItemAman([
+                $listGudang[] = $buatItemAman([
                     'id' => $g->id ?? 0,
                     'kode_gudang' => $g->kode_gudang ?? 'GDG',
                     'kode' => $g->kode_gudang ?? 'GDG',
@@ -137,22 +148,22 @@ Route::get('/', function () {
 
         if (Schema::hasTable('jenis_beras')) {
             $listJenisBeras = DB::table('jenis_beras')->get()->map(function ($j) use ($buatItemAman) {
-                $arr = (array)$j;
+                $arr = (array) $j;
                 $nama = $j->nama_jenis ?? $j->nama ?? 'Beras Desa';
                 $kode = $j->kode_jenis ?? $j->kode ?? 'BRS';
-                $stok =$j->stok ?? $j->stok_kg ?? $j->sisa_stok ?? 0;
+                $stok = $j->stok ?? $j->stok_kg ?? $j->sisa_stok ?? 0;
 
-                $arr['nama'] =$nama;
-                $arr['nama_jenis'] =$nama;
-                $arr['kode'] =$kode;
-                $arr['kode_jenis'] =$kode;
+                $arr['nama'] = $nama;
+                $arr['nama_jenis'] = $nama;
+                $arr['kode'] = $kode;
+                $arr['kode_jenis'] = $kode;
                 $arr['mutu'] = $j->mutu ?? $j->kualitas ?? 'Medium';
-                $arr['kualitas'] =$arr['mutu'];
-                $arr['rendemen'] =$j->rendemen ?? 64;
+                $arr['kualitas'] = $arr['mutu'];
+                $arr['rendemen'] = $j->rendemen ?? 64;
                 $arr['deskripsi'] = $j->deskripsi ?? $j->keterangan ?? 'Beras hasil panen petani mitra lumbung desa.';
-                $arr['keterangan'] =$arr['deskripsi'];
-                $arr['stok'] =$stok;
-                $arr['stok_kg'] =$stok;
+                $arr['keterangan'] = $arr['deskripsi'];
+                $arr['stok'] = $stok;
+                $arr['stok_kg'] = $stok;
 
                 return $buatItemAman($arr);
             })->all();
@@ -201,10 +212,10 @@ Route::get('/', function () {
     ];
 
     $welcomeHtml = @file_get_contents(resource_path('views/welcome.blade.php')) ?: '';
-    preg_match_all('/@(?:foreach|forelse)\s*\(\s*\$metrics\[[\'"]([^\'"]+)[\'"]\]/', $welcomeHtml,$loopMatches);
+    preg_match_all('/@(?:foreach|forelse)\s*\(\s*\$metrics\[[\'"]([^\'"]+)[\'"]\]/', $welcomeHtml, $loopMatches);
     $loopKeys = array_unique($loopMatches[1] ?? []);
 
-    $metrics = new class($metricsData, $loopKeys,$listGudang) implements \ArrayAccess {
+    $metrics = new class($metricsData, $loopKeys, $listGudang) implements \ArrayAccess {
         public function __construct(
             private array $items,
             private array $loopKeys,
@@ -218,18 +229,18 @@ Route::get('/', function () {
 
         public function offsetGet(mixed $offset): mixed
         {
-            if (array_key_exists($offset,$this->items)) {
+            if (array_key_exists($offset, $this->items)) {
                 return $this->items[$offset];
             }
-            if (in_array($offset,$this->loopKeys, true)) {
+            if (in_array($offset, $this->loopKeys, true)) {
                 return $this->defaultList;
             }
             return 0;
         }
 
-        public function offsetSet(mixed $offset, mixed$value): void
+        public function offsetSet(mixed $offset, mixed $value): void
         {
-            $this->items[$offset] =$value;
+            $this->items[$offset] = $value;
         }
 
         public function offsetUnset(mixed $offset): void
@@ -255,15 +266,19 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Pengalih peran cepat untuk pengujian demo
-Route::post('/demo/switch-role', function (Request $request) {$emailMap = [
+// Pengalih peran cepat untuk pengujian demo (hanya aktif di environment local)
+Route::post('/demo/switch-role', function (Request $request) {
+    abort_unless(app()->environment('local'), 403);
+
+    $emailMap = [
         'petani' => 'petani@lumbung.desa.id',
         'pengurus_lumbung' => 'pengurus@lumbung.desa.id',
         'admin_desa' => 'admin@lumbung.desa.id',
     ];
     $targetEmail = $emailMap[$request->input('role')] ?? null;
-    if ($targetEmail && ($user = User::where('email',$targetEmail)->first())) {
-        Auth::login($user);$request->session()->regenerate();
+    if ($targetEmail && ($user = User::where('email', $targetEmail)->first())) {
+        Auth::login($user);
+        $request->session()->regenerate();
     }
     return redirect()->route('dashboard');
 })->middleware('auth')->name('demo.switch_role');
@@ -273,6 +288,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    // Laporan Resmi Ketahanan Pangan Desa (dibatasi ke pengurus & admin di controller)
+    Route::get('/laporan/desa', [LaporanDesaController::class, 'index'])->name('laporan.desa');
 
     // 2. HALAMAN KHUSUS MENU PETANI
     Route::prefix('petani')->group(function () {

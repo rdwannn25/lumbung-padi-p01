@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b120d"/>
+      <stop offset="48%" stop-color="#17241a"/>
+      <stop offset="78%" stop-color="#3c4623"/>
+      <stop offset="100%" stop-color="#7c6330"/>
+    </linearGradient>
+    <radialGradient id="sunrise" cx="80%" cy="32%" r="42%">
+      <stop offset="0%" stop-color="#f2c46d" stop-opacity="0.72"/>
+      <stop offset="32%" stop-color="#b89143" stop-opacity="0.34"/>
+      <stop offset="70%" stop-color="#3a4c21" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#0c120e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0%" y1="0%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#0d1510"/>
+      <stop offset="55%" stop-color="#1d2b1c"/>
+      <stop offset="100%" stop-color="#3a4424"/>
+    </linearGradient>
+    <linearGradient id="terrace1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f1812"/>
+      <stop offset="50%" stop-color="#1e311d"/>
+      <stop offset="100%" stop-color="#4e6126"/>
+    </linearGradient>
+    <linearGradient id="terrace2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0d1610"/>
+      <stop offset="46%" stop-color="#223820"/>
+      <stop offset="100%" stop-color="#6b7a2c"/>
+    </linearGradient>
+    <linearGradient id="terrace3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0c130e"/>
+      <stop offset="42%" stop-color="#182a18"/>
+      <stop offset="100%" stop-color="#3f5222"/>
+    </linearGradient>
+    <linearGradient id="waterGlint" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a7d156" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#d8be73" stop-opacity="0.34"/>
+      <stop offset="80%" stop-color="#f2cd7a" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#d8be73" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c9b47a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0c120e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="groundFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0c120e" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0c120e" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sunrise)"/>
+
+  <circle cx="1280" cy="278" r="54" fill="#f3d48c" fill-opacity="0.28"/>
+  <circle cx="1280" cy="278" r="24" fill="#f8e3ab" fill-opacity="0.55"/>
+
+  <path d="M0 390 Q280 320 560 365 T1120 278 Q1340 248 1600 302 L1600 900 L0 900 Z" fill="url(#hillFar)"/>
+  <path d="M0 430 Q360 370 720 405 T1420 338 Q1520 326 1600 340 L1600 900 L0 900 Z" fill="#172318" fill-opacity="0.88"/>
+
+  <rect x="0" y="340" width="1600" height="170" fill="url(#mist)"/>
+
+  <path d="M460 510 Q740 435 1040 468 T1600 404 L1600 900 L460 900 Z" fill="url(#terrace1)"/>
+  <path d="M510 512 Q780 444 1060 475 T1600 412 L1600 426 Q1300 480 1055 487 T510 523 Z" fill="url(#waterGlint)"/>
+
+  <path d="M280 565 Q640 488 990 525 T1600 468 L1600 900 L280 900 Z" fill="url(#terrace2)"/>
+  <path d="M350 562 Q690 496 1010 532 T1600 478 L1600 491 Q1290 540 995 544 T350 572 Z" fill="url(#waterGlint)"/>
+
+  <path d="M0 618 Q420 548 860 590 T1600 542 L1600 900 L0 900 Z" fill="url(#terrace3)"/>
+  <path d="M460 616 Q820 566 1190 596 T1600 554 L1600 566 Q1210 607 850 602 T460 624 Z" fill="url(#waterGlint)" opacity="0.85"/>
+
+  <path d="M0 676 Q460 622 930 660 T1600 615 L1600 900 L0 900 Z" fill="#131e15"/>
+  <path d="M0 742 Q500 688 980 732 T1600 682 L1600 900 L0 900 Z" fill="#0f1811"/>
+
+  <g opacity="0.34" fill="none" stroke="#9ab856" stroke-width="1.3">
+    <path d="M740 538 Q1030 515 1600 470"/>
+    <path d="M680 596 Q1020 568 1600 526"/>
+    <path d="M610 656 Q990 632 1600 592"/>
+  </g>
+
+  <g transform="translate(1158, 344)">
+    <ellipse cx="44" cy="112" rx="74" ry="12" fill="#0b110d" fill-opacity="0.55"/>
+    <rect x="20" y="72" width="8" height="40" fill="#131914"/>
+    <rect x="60" y="72" width="8" height="40" fill="#131914"/>
+    <rect x="16" y="78" width="56" height="5" fill="#1c241b"/>
+    <polygon points="14,76 74,76 68,46 20,46" fill="#252c1f" stroke="#4f5732" stroke-width="1.2"/>
+    <path d="M44 8 C66 28 84 52 88 74 L0 74 C4 52 22 28 44 8 Z" fill="#1d2219"/>
+    <path d="M44 8 C66 28 84 52 88 74 L44 74 Z" fill="#2e3120"/>
+    <line x1="44" y1="8" x2="44" y2="74" stroke="#7d7240" stroke-width="1.5" stroke-opacity="0.55"/>
+    <rect x="38" y="54" width="12" height="16" rx="1" fill="#8f7838" fill-opacity="0.65"/>
+  </g>
+
+  <g transform="translate(1312, 338)" fill="#0f1711">
+    <path d="M0 120 Q8 76 16 40 Q32 48 44 26 Q62 56 76 120 Z"/>
+    <circle cx="88" cy="52" r="24" fill="#162216"/>
+    <circle cx="116" cy="40" r="30" fill="#111b13"/>
+    <rect x="112" y="64" width="8" height="58" fill="#0d150f"/>
+    <circle cx="148" cy="56" r="22" fill="#142015"/>
+  </g>
+
+  <g transform="translate(996, 424)" opacity="0.92">
+    <path d="M24 28 C14 28 8 36 8 48 L6 78 L42 78 L40 48 C40 36 34 28 24 28 Z" fill="#131c15"/>
+    <circle cx="24" cy="18" r="8" fill="#172118"/>
+    <path d="M6 16 Q24 -2 42 16 Q24 20 6 16 Z" fill="#262c1c" stroke="#857b47" stroke-width="1"/>
+    <rect x="34" y="42" width="16" height="11" rx="1.5" transform="rotate(-14 34 42)" fill="#202b22" stroke="#a7d156" stroke-width="1"/>
+    <rect x="36.5" y="44" width="11" height="7" rx="0.6" transform="rotate(-14 36.5 44)" fill="#a7d156" fill-opacity="0.4"/>
+  </g>
+
+  <rect x="0" y="620" width="1600" height="280" fill="url(#groundFade)"/>
+</svg>
