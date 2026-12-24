@@ -57,10 +57,34 @@ class PenarikanBerasController extends Controller
         ];
 
         if ($user && $user->role === 'petani') {
-            $payload['farmer_metrics'] = $this->stateService->getFarmerMetrics($user);
+            $metrics = $this->stateService->getFarmerMetrics($user);
+            $reservedPending = $this->getPendingReservedKg($user->id);
+            $payload['farmer_metrics'] = $metrics;
+            $payload['reserved_pending_kg'] = $reservedPending;
+            $payload['available_balance_kg'] = round(max(0, (float) $metrics['rice_balance_kg'] - $reservedPending), 2);
         }
 
         return response()->json($payload);
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        $user = Auth::user();
+        $reqItem = RiceWithdrawalRequest::query()
+            ->with([
+                'farmer:id,name,email,kelompok_tani,dusun',
+                'warehouse:id,kode_gudang,nama_gudang,lokasi,stok_saat_ini',
+                'jenisBeras:id,kode_jenis,nama_jenis,kualitas',
+                'processor:id,name',
+                'transaction:id,kode_transaksi,tanggal_transaksi,jumlah_kg',
+            ])
+            ->findOrFail($id);
+
+        if ($user && $user->role === 'petani' && $reqItem->farmer_id !== $user->id) {
+            return response()->json(['status' => 'error', 'message' => 'Akses ditolak.'], 403);
+        }
+
+        return response()->json(['status' => 'success', 'data' => $reqItem]);
     }
 
     public function store(Request $request): JsonResponse
@@ -70,6 +94,7 @@ class PenarikanBerasController extends Controller
         $validated = $request->validate([
             'requested_kg' => ['required', 'numeric', 'gt:0'],
             'warehouse_id' => ['nullable', 'exists:gudangs,id'],
+            'jenis_beras_id' => ['nullable', 'exists:jenis_beras,id'],
             'notes' => ['nullable', 'string', 'max:255'],
             'farmer_id' => ['nullable', 'exists:users,id'],
         ]);
@@ -78,25 +103,21 @@ class PenarikanBerasController extends Controller
             ? $user->id
             : ($validated['farmer_id'] ?? $user?->id);
 
-        $farmer = User::findOrFail($farmerId);
-        $metrics = $this->stateService->getFarmerMetrics($farmer);
         $requestedKg = round((float) $validated['requested_kg'], 2);
 
-        $pendingReserved = (float) RiceWithdrawalRequest::query()
-            ->where('farmer_id', $farmer->id)
-            ->where('status', 'Menunggu Persetujuan')
-            ->sum('requested_kg');
+        return DB::transaction(function () use ($validated, $farmerId, $requestedKg): JsonResponse {
+            $farmer = User::lockForUpdate()->findOrFail($farmerId);
+            $metrics = $this->stateService->getFarmerMetrics($farmer);
+            $pendingReserved = $this->getPendingReservedKg($farmer->id);
+            $availableBalance = round(max(0, (float) $metrics['rice_balance_kg'] - $pendingReserved), 2);
 
-        $availableBalance = round(max(0, (float) $metrics['rice_balance_kg'] - $pendingReserved), 2);
+            if ($requestedKg > $availableBalance) {
+                return response()->json([
+                    'status' => 'rejected',
+                    'message' => "Pengajuan ditolak: Jumlah penarikan ({$requestedKg} Kg) melebihi saldo hak beras tersedia ({$availableBalance} Kg).",
+                ], 422);
+            }
 
-        if ($requestedKg > $availableBalance) {
-            return response()->json([
-                'status' => 'rejected',
-                'message' => "Pengajuan ditolak: Jumlah penarikan ({$requestedKg} Kg) melebihi saldo hak beras tersedia ({$availableBalance} Kg).",
-            ], 422);
-        }
-
-        $withdrawalRequest = DB::transaction(function () use ($validated, $farmer, $requestedKg): RiceWithdrawalRequest {
             $seq = RiceWithdrawalRequest::count() + 1;
             $code = 'PNR-'.date('Ymd').'-'.str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
             while (RiceWithdrawalRequest::where('request_code', $code)->exists()) {
@@ -104,24 +125,139 @@ class PenarikanBerasController extends Controller
                 $code = 'PNR-'.date('Ymd').'-'.str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
             }
 
-            return RiceWithdrawalRequest::create([
+            $withdrawalRequest = RiceWithdrawalRequest::create([
                 'request_code' => $code,
                 'farmer_id' => $farmer->id,
                 'warehouse_id' => $validated['warehouse_id'] ?? null,
+                'jenis_beras_id' => $validated['jenis_beras_id'] ?? null,
                 'requested_kg' => $requestedKg,
                 'notes' => $validated['notes'] ?? 'Kebutuhan konsumsi keluarga',
                 'status' => 'Menunggu Persetujuan',
             ]);
+
+            $withdrawalRequest->load([
+                'farmer:id,name,kelompok_tani,dusun',
+                'warehouse:id,kode_gudang,nama_gudang',
+                'jenisBeras:id,kode_jenis,nama_jenis',
+            ]);
+
+            $newReserved = $this->getPendingReservedKg($farmer->id);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Pengajuan penarikan {$requestedKg} Kg ({$withdrawalRequest->request_code}) berhasil dikirim dan menunggu persetujuan Pengurus Lumbung.",
+                'data' => $withdrawalRequest,
+                'farmer_metrics' => $metrics,
+                'reserved_pending_kg' => $newReserved,
+                'available_balance_kg' => round(max(0, (float) $metrics['rice_balance_kg'] - $newReserved), 2),
+            ], 201);
         });
+    }
 
-        $withdrawalRequest->load(['farmer:id,name,kelompok_tani,dusun', 'warehouse:id,kode_gudang,nama_gudang']);
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $user = Auth::user();
 
-        return response()->json([
-            'status' => 'success',
-            'message' => "Pengajuan penarikan {$requestedKg} Kg ({$withdrawalRequest->request_code}) berhasil dikirim dan menunggu persetujuan Pengurus Lumbung.",
-            'data' => $withdrawalRequest,
-            'farmer_metrics' => $this->stateService->getFarmerMetrics($farmer),
-        ], 201);
+        $validated = $request->validate([
+            'requested_kg' => ['required', 'numeric', 'gt:0'],
+            'warehouse_id' => ['nullable', 'exists:gudangs,id'],
+            'jenis_beras_id' => ['nullable', 'exists:jenis_beras,id'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $requestedKg = round((float) $validated['requested_kg'], 2);
+
+        return DB::transaction(function () use ($id, $user, $validated, $requestedKg): JsonResponse {
+            $reqItem = RiceWithdrawalRequest::lockForUpdate()->findOrFail($id);
+
+            if ($user && $user->role === 'petani' && $reqItem->farmer_id !== $user->id) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Akses ditolak: Anda hanya dapat mengubah permohonan penarikan milik sendiri.',
+                ], 403);
+            }
+
+            if ($reqItem->status !== 'Menunggu Persetujuan') {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => "Permohonan {$reqItem->request_code} tidak dapat diubah karena berstatus '{$reqItem->status}'.",
+                ], 422);
+            }
+
+            $farmer = User::lockForUpdate()->findOrFail($reqItem->farmer_id);
+            $metrics = $this->stateService->getFarmerMetrics($farmer);
+            $otherPendingReserved = $this->getPendingReservedKg($farmer->id, $reqItem->id);
+            $availableBalance = round(max(0, (float) $metrics['rice_balance_kg'] - $otherPendingReserved), 2);
+
+            if ($requestedKg > $availableBalance) {
+                return response()->json([
+                    'status' => 'rejected',
+                    'message' => "Perubahan ditolak: Jumlah penarikan ({$requestedKg} Kg) melebihi saldo tersedia untuk permohonan ini ({$availableBalance} Kg).",
+                ], 422);
+            }
+
+            $reqItem->update([
+                'requested_kg' => $requestedKg,
+                'warehouse_id' => array_key_exists('warehouse_id', $validated) ? $validated['warehouse_id'] : $reqItem->warehouse_id,
+                'jenis_beras_id' => array_key_exists('jenis_beras_id', $validated) ? $validated['jenis_beras_id'] : $reqItem->jenis_beras_id,
+                'notes' => $validated['notes'] ?? $reqItem->notes,
+            ]);
+
+            $reqItem->load([
+                'farmer:id,name,kelompok_tani,dusun',
+                'warehouse:id,kode_gudang,nama_gudang',
+                'jenisBeras:id,kode_jenis,nama_jenis',
+            ]);
+
+            $newReserved = $this->getPendingReservedKg($farmer->id);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Permohonan penarikan {$reqItem->request_code} berhasil diperbarui menjadi {$requestedKg} Kg.",
+                'data' => $reqItem,
+                'farmer_metrics' => $metrics,
+                'reserved_pending_kg' => $newReserved,
+                'available_balance_kg' => round(max(0, (float) $metrics['rice_balance_kg'] - $newReserved), 2),
+            ]);
+        });
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        $user = Auth::user();
+
+        return DB::transaction(function () use ($id, $user): JsonResponse {
+            $reqItem = RiceWithdrawalRequest::lockForUpdate()->with('farmer')->findOrFail($id);
+
+            if ($user && $user->role === 'petani' && $reqItem->farmer_id !== $user->id) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Akses ditolak: Anda hanya dapat membatalkan permohonan penarikan milik sendiri.',
+                ], 403);
+            }
+
+            if ($reqItem->status !== 'Menunggu Persetujuan') {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => "Permohonan {$reqItem->request_code} tidak dapat dibatalkan karena berstatus '{$reqItem->status}'.",
+                ], 422);
+            }
+
+            $code = $reqItem->request_code;
+            $farmer = $reqItem->farmer;
+            $reqItem->delete();
+
+            $metrics = $farmer ? $this->stateService->getFarmerMetrics($farmer) : null;
+            $newReserved = $farmer ? $this->getPendingReservedKg($farmer->id) : 0.0;
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Permohonan penarikan {$code} berhasil dibatalkan.",
+                'farmer_metrics' => $metrics,
+                'reserved_pending_kg' => $newReserved,
+                'available_balance_kg' => $metrics ? round(max(0, (float) $metrics['rice_balance_kg'] - $newReserved), 2) : 0.0,
+            ]);
+        });
     }
 
     public function process(Request $request, int $id): JsonResponse
@@ -243,5 +379,14 @@ class PenarikanBerasController extends Controller
                 'farmer_metrics' => $this->stateService->getFarmerMetrics($farmer),
             ]);
         });
+    }
+
+    private function getPendingReservedKg(int $farmerId, ?int $excludeRequestId = null): float
+    {
+        return round((float) RiceWithdrawalRequest::query()
+            ->where('farmer_id', $farmerId)
+            ->where('status', 'Menunggu Persetujuan')
+            ->when($excludeRequestId !== null, fn ($q) => $q->where('id', '!=', $excludeRequestId))
+            ->sum('requested_kg'), 2);
     }
 }

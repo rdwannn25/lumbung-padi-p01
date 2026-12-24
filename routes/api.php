@@ -17,11 +17,18 @@ Route::middleware('api.role')->group(function (): void {
     Route::get('/setoran-gabah', [SetoranGabahController::class, 'index']);
     Route::get('/setoran-gabah/{id}', [SetoranGabahController::class, 'show']);
     Route::get('/penarikan-beras', [PenarikanBerasController::class, 'index']);
+    Route::get('/penarikan-beras/{id}', [PenarikanBerasController::class, 'show']);
+    Route::get('/riwayat-simpanan', [SetoranGabahController::class, 'riwayat']);
 });
 
 Route::middleware('api.role:petani,pengurus_lumbung,petugas')->group(function (): void {
     Route::post('/setoran-gabah', [SetoranGabahController::class, 'store']);
+    Route::put('/setoran-gabah/{id}', [SetoranGabahController::class, 'update']);
+    Route::delete('/setoran-gabah/{id}', [SetoranGabahController::class, 'destroy']);
+
     Route::post('/penarikan-beras', [PenarikanBerasController::class, 'store']);
+    Route::put('/penarikan-beras/{id}', [PenarikanBerasController::class, 'update']);
+    Route::delete('/penarikan-beras/{id}', [PenarikanBerasController::class, 'destroy']);
 });
 
 Route::middleware('api.role:petugas,pengurus_lumbung')->group(function (): void {
