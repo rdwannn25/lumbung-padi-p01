@@ -22,10 +22,11 @@ Route::get('/', function () {
     $listTransaksi = [];
 
     $buatItemAman = function (array $data) {
-        return new class($data) extends \ArrayObject {
+        return new class($data) extends ArrayObject
+        {
             public function __construct(array $items)
             {
-                parent::__construct($items, \ArrayObject::ARRAY_AS_PROPS);
+                parent::__construct($items, ArrayObject::ARRAY_AS_PROPS);
             }
 
             public function offsetExists(mixed $key): bool
@@ -74,6 +75,7 @@ Route::get('/', function () {
                 $arr['jenis_transaksi'] = $arr['tipe'];
                 $arr['berat'] = $kolomBerat ? ($arr[$kolomBerat] ?? 0) : 0;
                 $arr['jumlah_kg'] = $arr['berat'];
+
                 return $buatItemAman($arr);
             })->all();
         }
@@ -168,7 +170,7 @@ Route::get('/', function () {
                 return $buatItemAman($arr);
             })->all();
         }
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         // Tetap tampilkan beranda dengan nilai aman
     }
 
@@ -215,7 +217,8 @@ Route::get('/', function () {
     preg_match_all('/@(?:foreach|forelse)\s*\(\s*\$metrics\[[\'"]([^\'"]+)[\'"]\]/', $welcomeHtml, $loopMatches);
     $loopKeys = array_unique($loopMatches[1] ?? []);
 
-    $metrics = new class($metricsData, $loopKeys, $listGudang) implements \ArrayAccess {
+    $metrics = new class($metricsData, $loopKeys, $listGudang) implements ArrayAccess
+    {
         public function __construct(
             private array $items,
             private array $loopKeys,
@@ -235,6 +238,7 @@ Route::get('/', function () {
             if (in_array($offset, $this->loopKeys, true)) {
                 return $this->defaultList;
             }
+
             return 0;
         }
 
@@ -280,6 +284,7 @@ Route::post('/demo/switch-role', function (Request $request) {
         Auth::login($user);
         $request->session()->regenerate();
     }
+
     return redirect()->route('dashboard');
 })->middleware('auth')->name('demo.switch_role');
 
@@ -296,16 +301,19 @@ Route::middleware('auth')->group(function () {
     Route::prefix('petani')->group(function () {
         Route::get('/setor-gabah', function () {
             abort_unless(auth()->user()->role === 'petani', 403);
+
             return view('petani.setor_gabah');
         })->name('petani.setor.index');
 
         Route::get('/penarikan-beras', function () {
             abort_unless(auth()->user()->role === 'petani', 403);
+
             return view('petani.penarikan_beras');
         })->name('petani.penarikan.index');
 
         Route::get('/riwayat-simpanan', function () {
             abort_unless(auth()->user()->role === 'petani', 403);
+
             return view('petani.riwayat_simpanan');
         })->name('petani.riwayat.index');
     });
@@ -314,17 +322,21 @@ Route::middleware('auth')->group(function () {
     Route::prefix('pengurus')->group(function () {
         Route::get('/petani', function () {
             abort_unless(in_array(auth()->user()->role, ['pengurus_lumbung', 'petugas']), 403);
+
             return view('pengurus.petani');
         })->name('pengurus.petani.index');
 
         Route::get('/jenis-beras', function () {
             abort_unless(in_array(auth()->user()->role, ['pengurus_lumbung', 'petugas']), 403);
+
             return view('jenis_beras.index');
         })->name('jenis_beras.index');
 
         Route::get('/transaksi', function () {
-            abort_unless(in_array(auth()->user()->role, ['pengurus_lumbung', 'petugas']), 403);
-            return view('transaksi.index');
+            $role = auth()->user()->role;
+            abort_unless(in_array($role, ['pengurus_lumbung', 'petugas', 'admin_desa', 'petani'], true), 403);
+
+            return view('transaksi.index', ['role' => $role]);
         })->name('transaksi.index');
     });
 
@@ -332,21 +344,25 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->group(function () {
         Route::get('/gudang', function () {
             abort_unless(auth()->user()->role === 'admin_desa', 403);
+
             return view('gudang.index');
         })->name('admin.gudang.index');
 
         Route::get('/rekap-stok', function () {
             abort_unless(auth()->user()->role === 'admin_desa', 403);
+
             return view('admin.rekap_stok');
         })->name('admin.rekap_stok.index');
 
         Route::get('/distribusi-warga', function () {
             abort_unless(auth()->user()->role === 'admin_desa', 403);
+
             return view('admin.distribusi_warga');
         })->name('admin.distribusi.index');
 
         Route::get('/pengguna', function () {
             abort_unless(auth()->user()->role === 'admin_desa', 403);
+
             return view('admin.pengguna');
         })->name('admin.users.index');
     });

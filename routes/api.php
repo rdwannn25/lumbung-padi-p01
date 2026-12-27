@@ -14,6 +14,8 @@ Route::middleware('api.role')->group(function (): void {
     Route::get('/jenis-beras', [JenisBerasController::class, 'index']);
     Route::get('/transaksi', [TransaksiBerasController::class, 'index']);
     Route::get('/transaksi/{id}', [TransaksiBerasController::class, 'show']);
+    Route::get('/transaksi-beras', [TransaksiBerasController::class, 'index']);
+    Route::get('/transaksi-beras/{id}', [TransaksiBerasController::class, 'show']);
     Route::get('/setoran-gabah', [SetoranGabahController::class, 'index']);
     Route::get('/setoran-gabah/{id}', [SetoranGabahController::class, 'show']);
     Route::get('/penarikan-beras', [PenarikanBerasController::class, 'index']);
@@ -41,6 +43,12 @@ Route::middleware('api.role:petugas,pengurus_lumbung')->group(function (): void 
     Route::delete('/jenis-beras/{id}', [JenisBerasController::class, 'destroy']);
 
     Route::post('/transaksi', [TransaksiBerasController::class, 'store']);
+    Route::put('/transaksi/{id}', [TransaksiBerasController::class, 'update']);
+    Route::delete('/transaksi/{id}', [TransaksiBerasController::class, 'destroy']);
+
+    Route::post('/transaksi-beras', [TransaksiBerasController::class, 'store']);
+    Route::put('/transaksi-beras/{id}', [TransaksiBerasController::class, 'update']);
+    Route::delete('/transaksi-beras/{id}', [TransaksiBerasController::class, 'destroy']);
     Route::post('/setoran-gabah/{id}/proses', [SetoranGabahController::class, 'process']);
     Route::post('/penarikan-beras/{id}/proses', [PenarikanBerasController::class, 'process']);
 });

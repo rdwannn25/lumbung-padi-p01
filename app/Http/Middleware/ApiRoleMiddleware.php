@@ -13,20 +13,32 @@ class ApiRoleMiddleware
     {
         $token = $request->bearerToken();
         if (! $token) {
-            return response()->json(['status' => 'error', 'message' => 'Token API tidak ditemukan.'], 401);
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Token API tidak ditemukan.',
+                'errors' => null,
+            ], 401);
         }
 
         $user = User::where('api_token', $token)->first();
         if (! $user) {
-            return response()->json(['status' => 'error', 'message' => 'Token API tidak valid.'], 401);
+            return response()->json([
+                'success' => false,
+                'status' => 'error',
+                'message' => 'Token API tidak valid.',
+                'errors' => null,
+            ], 401);
         }
 
         Auth::setUser($user);
 
         if ($requiredRoles !== [] && ! in_array($user->role, $requiredRoles, true)) {
             return response()->json([
+                'success' => false,
                 'status' => 'error',
                 'message' => "Akses ditolak: Peran '{$user->role}' tidak diizinkan melakukan aksi ini.",
+                'errors' => null,
             ], 403);
         }
 

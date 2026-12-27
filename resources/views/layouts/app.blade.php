@@ -289,6 +289,16 @@
           </a>
         @endif
 
+        @if(in_array($role, ['admin_desa', 'petani'], true))
+          <div class="pt-3 mt-2 border-t border-outline-variant/70 flex flex-col gap-1.5">
+            <span class="px-3.5 font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Transparansi &amp; Pantauan</span>
+            <a href="{{ route('transaksi.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT {{ request()->routeIs('transaksi.*') ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }} font-label text-label-lg transition-colors">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
+              <span>{{ $role === 'admin_desa' ? 'Audit Transaksi Beras' : 'Riwayat Transaksi Beras' }}</span>
+            </a>
+          </div>
+        @endif
+
         <a href="{{ route('home') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
           <span>Halaman Utama</span>
