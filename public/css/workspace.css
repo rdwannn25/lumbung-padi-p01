@@ -1,3 +1,4 @@
+@import url("./terasering.css");
 
   :root,
   [data-theme="dark"] {
@@ -270,3 +271,4 @@ body{background:white;color:black}
   .compact-data td[data-label]::before{content:attr(data-label);color:rgb(var(--c-on-variant));font-size:13px;text-align:left}
 }
 @media print{.workspace .fixed.print\:hidden{display:none!important}}
+

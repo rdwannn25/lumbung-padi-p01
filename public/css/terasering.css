@@ -1,0 +1,83 @@
+/* e-Leuit • Terasering */
+@media screen {
+  html[data-theme="dark"] body {
+    --c-bg: 17 40 32;
+    --c-on-bg: 246 243 230;
+    --c-surface: 29 56 47;
+    --c-surface-low: 23 47 39;
+    --c-surface-ctr: 38 67 56;
+    --c-on-surface: 246 243 230;
+    --c-on-variant: 189 206 195;
+    --c-outline: 59 87 75;
+    --c-primary: 182 217 190;
+    --c-primary-hover: 201 231 207;
+    --c-on-primary: 18 49 36;
+    --c-secondary: 231 193 123;
+    --c-secondary-hover: 242 210 146;
+    --c-on-secondary: 54 39 17;
+    --c-tertiary: 231 193 123;
+    --c-on-tertiary: 54 39 17;
+    --c-error: 255 170 150;
+    --sawah: url("../images/dashboard/terasering-dark.svg");
+    --ridge-top: .12;
+    --ridge-bottom: .21;
+  }
+  html[data-theme="light"] body {
+    --c-bg: 248 246 237;
+    --c-on-bg: 25 62 49;
+    --c-surface: 255 254 249;
+    --c-surface-low: 240 242 232;
+    --c-surface-ctr: 233 239 227;
+    --c-on-surface: 25 62 49;
+    --c-on-variant: 80 100 87;
+    --c-outline: 212 221 206;
+    --c-primary: 25 62 49;
+    --c-primary-hover: 40 84 64;
+    --c-on-primary: 255 247 227;
+    --c-secondary: 128 84 25;
+    --c-secondary-hover: 112 71 17;
+    --c-on-secondary: 255 250 240;
+    --c-tertiary: 128 84 25;
+    --c-on-tertiary: 255 250 240;
+    --c-error: 163 58 43;
+    --sawah: url("../images/dashboard/terasering-light.svg");
+    --ridge-top: .105;
+    --ridge-bottom: .17;
+  }
+  body { isolation: isolate; }
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    inset-inline: -6vw;
+    height: clamp(170px, 19vw, 320px);
+    background: var(--sawah) center / 100% 100% no-repeat;
+  }
+
+  body::before {
+    top: -65px;
+    transform: rotate(180deg);
+    opacity: var(--ridge-top);
+  }
+
+  body::after {
+    bottom: 0;
+    opacity: var(--ridge-bottom);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: sawah-drift 21s ease-in-out infinite alternate;
+  }
+  body::after {
+    animation: sawah-drift 16s -7s ease-in-out infinite alternate-reverse;
+  }
+}
+
+@keyframes sawah-drift {
+  from { translate: -4vw 0; }
+  to { translate: 4vw 0; }
+}

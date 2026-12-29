@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   @vite(['resources/css/app.css', 'resources/js/app.js'])
+  <link rel="stylesheet" href="{{ asset('css/terasering.css') }}">
+  <script>
+    try {
+      if (localStorage.getItem('eleuit-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (_) {}
+  </script>
   <style>
     @media print {
       .no-print {
@@ -25,14 +31,20 @@
         max-width: 100% !important;
       }
     }
-  @media screen {
-      body.bg-obsidian { background:#f4f2e9; color:#243d32; }
-      .no-print a, .no-print button { background:#1f4b39;color:#faf6e9;border-radius:5px; }
-      .print-sheet { box-shadow:none; border-radius:4px; }
-      .print-sheet h1 { font: bold 1.6rem Georgia, serif; color:#183d30; }
-      .print-sheet h2 { color:#1f4b39; }
+    @media screen {
+      body.bg-obsidian { background:rgb(var(--c-bg)); color:rgb(var(--c-on-bg)); }
+      .no-print a, .no-print button { background:rgb(var(--c-primary));color:rgb(var(--c-on-primary));border-radius:5px; }
+      .no-print button:last-child { background:rgb(var(--c-secondary));color:rgb(var(--c-on-secondary)); }
+      main.print-sheet { background:rgb(var(--c-surface));color:rgb(var(--c-on-surface));box-shadow:none;border-radius:8px; }
+      main.print-sheet, .print-sheet * { border-color:rgb(var(--c-outline)); }
+      .print-sheet h1 { font:bold 1.6rem Georgia,serif; }
       .print-sheet section { overflow-x:auto; }
-      .print-sheet thead { background:#e9eee6; }
+      .print-sheet :is(thead,[class*="bg-stone"],[class*="bg-[#"]) { background:rgb(var(--c-surface-low)); }
+      .print-sheet [class*="text-slate"] { color:rgb(var(--c-on-variant)); }
+      .print-sheet :is(h1,h2,.text-slate-900) { color:rgb(var(--c-on-surface)); }
+      .print-sheet [class*="text-[#385A12]"] { color:rgb(var(--c-primary)); }
+      .print-sheet [class*="text-[#B45309]"] { color:rgb(var(--c-secondary)); }
+      .print-sheet .text-red-700 { color:rgb(var(--c-error)); }
     }
     @media print { tr,header { break-inside:avoid } }
   </style>
@@ -51,6 +63,20 @@
     <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-moss border border-moss-border text-white hover:border-lime-sprout text-sm font-semibold transition-colors">
       <span>← Kembali ke dasbor</span>
     </a>
+    <button type="button" id="report-theme" class="px-4 py-2 text-sm font-semibold">Ganti tema</button>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const button = document.getElementById('report-theme');
+        const label = () => button.textContent = root.dataset.theme === 'dark' ? 'Mode terang' : 'Mode gelap';
+        label();
+        button.onclick = () => {
+          root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('eleuit-theme', root.dataset.theme); } catch (_) {}
+          label();
+        };
+      })();
+    </script>
     <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-lime-sprout hover:bg-lime-bright text-obsidian text-sm font-bold shadow-sm transition-colors">
       <span>Cetak / Simpan PDF</span>
     </button>
