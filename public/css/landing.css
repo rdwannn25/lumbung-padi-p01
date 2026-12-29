@@ -1,0 +1,76 @@
+html { scroll-padding-top:var(--nav-height,86px) }
+.masthead {
+  position:sticky; top:0; z-index:8; background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
+.masthead::after {
+  content:""; position:absolute; inset:auto 0 -1px; height:3px;
+  background:#c39748; transform-origin:left; transform:scaleX(var(--read,0));
+}
+.masthead.scrolled { box-shadow:0 6px 20px #071f161f }
+#nav a { position:relative }
+#nav a[aria-current], #nav a:hover, summary:hover { color:var(--ochre); text-decoration:none }
+#nav a[aria-current]::after {
+  content:""; position:absolute; inset:auto 0 -6px; height:2px; background:currentColor;
+}
+.row { padding-block:clamp(44px,4.4vw,68px) }
+.landscape, .mill { margin-top:24px; max-width:420px; border-radius:14px; overflow:hidden }
+.landscape { position:relative; aspect-ratio:2.25; background:#193e31 }
+.landscape img { width:100%; height:100%; object-fit:cover }
+.landscape span {
+  position:absolute; inset:auto 0 0; padding:45px 18px 14px; color:#fff9e6;
+  background:linear-gradient(transparent,#081e16f5); font-size:14px; font-weight:600;
+}
+.condition { display:block; font:normal 14px/1.5 'Segoe UI',sans-serif; margin-top:5px; color:var(--body) }
+.condition::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#65a782; margin-right:8px }
+.condition.low::before { background:#d19335 }
+summary span { overflow-wrap:anywhere }
+.mill {
+  padding:20px; background:color-mix(in srgb,var(--ink) 6%,var(--paper));
+  border:1px solid var(--line); font-size:15px;
+}
+.mill label,.mill div { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px }
+.mill label { margin-top:14px }
+.mill output { font-weight:bold; font-variant-numeric:tabular-nums }
+#grain { width:100%; margin:12px 0; cursor:pointer; accent-color:var(--action) }
+#rice { color:var(--ochre); font: bold 24px var(--serif) }
+.mill small { display:block; margin-top:12px; color:var(--body); line-height:1.5 }
+#tentang { border:none }
+#tentang p:not(.label) { align-self:center }
+#tentang > div::after {
+  content:""; display:block; margin-top:24px; width:100%; max-width:420px;
+  aspect-ratio:3; border-radius:14px; background:url(../images/cta-gabah.jpg) left center/cover;
+}
+.to-top:not([hidden]) {
+  position:fixed; bottom:18px; right:14px; z-index:5; display:grid; place-items:center;
+  width:44px; height:44px; border-radius:50%; background:var(--action); color:var(--on-action);
+  border:1px solid var(--line); font-size:23px; box-shadow:0 4px 16px #071f162b; text-decoration:none;
+}
+@media(max-width:920px) {
+  #nav { max-height:calc(100dvh - var(--nav-height,86px)); overflow:auto; left:0 }
+  #nav a[aria-current]::after { inset:0 auto 0 0; height:auto; width:3px }
+}
+@media(max-width:740px) {
+  html { scroll-padding-top:var(--nav-height,70px) }
+  .landscape,.mill,#tentang > div::after { max-width:none }
+  summary { gap:10px }
+  .tabs { gap:16px }
+  .to-top:not([hidden]) { bottom:10px; right:8px; width:38px; height:38px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html { scroll-behavior:smooth }
+  .landscape img,article,.to-top,.btn { transition:transform .35s ease }
+  .landscape:hover img { transform:scale(1.06) }
+  article:hover { transform:translateX(5px) }
+  article:hover h3 { color:var(--ochre) }
+  .to-top:hover,.btn:hover { transform:translateY(-3px) }
+  .arrive,details[open] p,#stok:not([hidden]),#mutasi:not([hidden]) { animation:appear .5s ease-out }
+  @keyframes appear { from { opacity:0; transform:translateY(12px) } }
+}
+@media(max-width:400px) {
+  .masthead .wrap { width:95%; gap:4px }
+  .masthead .btn { padding-inline:8px }
+  .masthead .wordmark { font-size:21px; white-space:nowrap }
+  .masthead .tools { gap:0 }
+  .masthead .btn span { display:none }
+}

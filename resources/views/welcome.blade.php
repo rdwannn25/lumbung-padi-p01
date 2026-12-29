@@ -4,6 +4,8 @@
   @include('partials.public-head')
   <title>e-Leuit · Lumbung Padi Desa Sukamaju</title>
   <meta name="description" content="Lihat stok beras Desa Sukamaju, cek simpanan gabah, dan ajukan pengambilan beras di e-Leuit.">
+  <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+  <script defer src="{{ asset('js/landing.js') }}"></script>
 </head>
 <body id="beranda">
 @php
@@ -12,7 +14,8 @@
     $action = auth()->check() ? 'Buka dasbor' : 'Masuk';
 @endphp
 <a href="#konten" class="skip">Langsung ke isi halaman</a>
-<header class="wrap bar">
+<header class="masthead">
+  <div class="wrap bar">
   <a href="#beranda">@include('partials.brand')</a>
   <nav id="nav" aria-label="Menu utama">
     <a href="#sistem">Stok desa</a><a href="#layanan">Layanan</a><a href="#panduan">Panduan</a><a href="#tentang">Tentang</a>
@@ -21,6 +24,7 @@
     @include('partials.theme')
     <a class="btn" href="{{ $destination }}">{{ $action }} <span aria-hidden="true">↗</span></a>
     <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+  </div>
   </div>
 </header>
 <main id="konten">
@@ -46,7 +50,12 @@
   </section>
   <div class="wrap">
     <section class="row" id="gudang">
-      <div><p class="label">Persediaan</p><h2>Isi lumbung</h2></div>
+      <div><p class="label">Persediaan</p><h2>Isi lumbung</h2>
+        <div class="landscape">
+          <img src="{{ asset('images/hero-sawah.jpg') }}" alt="Petani di tepi sawah terasering" loading="lazy">
+          <span>{{ count($gudangs) ? $metrics['jumlah_gudang_kritis'].' dari '.count($gudangs).' gudang di bawah stok minimum' : 'Belum ada gudang terdaftar' }}</span>
+        </div>
+      </div>
       <div>
         <div class="tabs" aria-label="Tampilan stok">
           <button aria-pressed="true" data-panel="stok">Per gudang</button>
@@ -55,7 +64,9 @@
         <div id="stok">
           @forelse($gudangs as $g)
             <details>
-              <summary><span>{{ $g->nama_gudang }}</span><b>{{ $kg($g->sisa_stok) }}</b></summary>
+              <summary><span>{{ $g->nama_gudang }}
+                  <small class="condition {{ $g->is_kritis ? 'low' : '' }}">{{ $g->is_kritis ? 'Di bawah minimum' : ($g->sisa_stok > 0 ? 'Stok tersedia' : 'Stok kosong') }}</small>
+                </span><b>{{ $kg($g->sisa_stok) }}</b></summary>
               <p>{{ $g->lokasi }} · Batas minimum {{ $kg($g->batas_minimum) }}. {{ $g->is_kritis ? 'Stok di bawah batas minimum.' : 'Stok memenuhi batas minimum.' }}</p>
             </details>
           @empty
@@ -74,7 +85,15 @@
       </div>
     </section>
     <section id="layanan" class="row">
-      <div><p class="label">Layanan</p><h2>Dari gabah <br>ke beras</h2></div>
+      <div><p class="label">Layanan</p><h2>Dari gabah <br>ke beras</h2>
+        <div class="mill" hidden>
+          <h3>Simulasi hasil giling</h3>
+          <label for="grain">Berat gabah <output for="grain" id="weight">100 kg</output></label>
+          <input type="range" id="grain" min="1" max="1000" value="100">
+          <div>Perkiraan beras <output for="grain" id="rice">62 kg</output></div>
+          <small>Contoh rendemen 62%. Saldo mengikuti hasil giling yang dicatat pengurus.</small>
+        </div>
+      </div>
       <div class="steps">
         <article><h3>Setor gabah</h3><p>Ajukan tanggal setoran, jenis padi, dan perkiraan berat. Pengurus mencatat berat hasil timbang saat gabah diterima.</p></article>
         <article><h3>Cek hasil giling</h3><p>Setelah pengurus mencatat hasil giling, buka Riwayat Simpanan untuk melihat jumlah beras yang masuk ke saldo.</p></article>
@@ -96,6 +115,7 @@
     </section>
   </div>
 </main>
+<a href="#beranda" class="to-top" aria-label="Kembali ke atas" hidden>↑</a>
 <footer id="kontak"><div class="wrap bar">
   <a href="#beranda">@include('partials.brand')</a>
   <a href="mailto:admin@lumbung.desa.id">admin@lumbung.desa.id</a>
