@@ -4,8 +4,8 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Master Data Gudang Lumbung</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Tambah, ubah, dan kelola kapasitas serta batas stok minimum setiap unit gudang</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Gudang</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Atur lokasi, kapasitas, dan batas minimum stok setiap gudang.</p>
   </div>
 </header>
 
@@ -47,7 +47,7 @@
   <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden">
     <div class="p-5 border-b border-outline-variant flex items-center justify-between">
       <h2 class="font-title text-title-lg text-on-surface">Daftar Gudang Terdaftar</h2>
-      <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">CRUD Gudang</span>
+
     </div>
     <div class="w-full overflow-x-auto">
       <table class="w-full text-left border-collapse">

@@ -4,14 +4,15 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Kelola Data Petani Terdaftar</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Tambah, perbarui, dan kelola keanggotaan petani mitra, kelompok tani (Poktan), serta luas lahan garapan</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Daftar petani</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Perbarui data kelompok tani dan luas lahan setiap anggota.</p>
   </div>
   <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-label text-label-md text-on-surface hover:bg-surface-container">
-    <span class="material-symbols-outlined text-title-sm">arrow_back</span>
-    <span>Kembali ke Dashboard</span>
+    <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M20 12H4l7-7M4 12l7 7"/></svg>
+    <span>Kembali ke dasbor</span>
   </a>
 </header>
+<p class="demo-note">Data contoh. Perubahan di halaman ini hilang saat halaman dimuat ulang.</p>
 
 <div id="alert-petani"></div>
 

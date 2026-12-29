@@ -4,11 +4,11 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Laporan Audit &amp; Rekap Stok Lumbung Desa</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Evaluasi menyeluruh cadangan beras fisik di setiap gudang unit desa</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Rekap stok</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Bandingkan stok setiap gudang dengan batas minimumnya.</p>
   </div>
   <button onclick="window.print()" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-tertiary text-on-tertiary hover:opacity-90 font-label text-label-md">
-    <span class="material-symbols-outlined text-title-sm">print</span>
+    <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6Z"/></svg>
     <span>Cetak Berita Acara Stok</span>
   </button>
 </header>

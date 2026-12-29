@@ -4,8 +4,8 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Pengajuan Penarikan Beras</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Kelola permohonan pengambilan saldo hak beras Anda dari lumbung desa</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Penarikan beras</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Periksa saldo sebelum mengajukan pengambilan beras.</p>
   </div>
   <div class="px-4 py-2 rounded-DEFAULT bg-secondary-container text-on-secondary-container font-label text-label-md whitespace-nowrap">
     Saldo Tersedia: <strong id="badge-saldo-tersedia" class="font-mono tabular-nums">-</strong>
@@ -18,27 +18,21 @@
       <p class="font-body text-body-sm text-on-surface-variant">Total Saldo Hak Beras</p>
       <p id="kpi-saldo-total" class="font-headline text-headline-sm text-on-surface tabular-nums">-</p>
     </div>
-    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-primary">
-      <span class="material-symbols-outlined text-title-lg">account_balance_wallet</span>
-    </span>
+
   </div>
   <div class="bg-surface border border-outline-variant rounded-md p-4 flex items-center justify-between gap-3">
     <div>
       <p class="font-body text-body-sm text-on-surface-variant">Sedang Diajukan (Menunggu)</p>
       <p id="kpi-saldo-direservasi" class="font-headline text-headline-sm text-secondary tabular-nums">-</p>
     </div>
-    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-secondary-container text-secondary">
-      <span class="material-symbols-outlined text-title-lg">pending_actions</span>
-    </span>
+
   </div>
   <div class="bg-surface border border-outline-variant rounded-md p-4 flex items-center justify-between gap-3">
     <div>
       <p class="font-body text-body-sm text-on-surface-variant">Bisa Diajukan Sekarang</p>
       <p id="kpi-saldo-tersedia" class="font-headline text-headline-sm text-primary tabular-nums">-</p>
     </div>
-    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-tertiary-container text-tertiary">
-      <span class="material-symbols-outlined text-title-lg">shopping_bag</span>
-    </span>
+
   </div>
 </section>
 
@@ -137,13 +131,13 @@
         <p class="font-body text-body-sm text-on-surface-variant">e-Leuit Lumbung Padi Desa</p>
       </div>
       <button type="button" onclick="tutupModalTarik()" class="text-on-surface-variant hover:text-on-surface print:hidden" aria-label="Tutup">
-        <span class="material-symbols-outlined">close</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
       </button>
     </div>
     <div id="struk-tarik-body" class="flex flex-col gap-2 text-body-md"></div>
     <div class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant print:hidden">
       <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md">
-        <span class="material-symbols-outlined text-title-sm">print</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6Z"/></svg>
         <span>Cetak Struk</span>
       </button>
       <button type="button" onclick="tutupModalTarik()" class="px-4 py-2 rounded-DEFAULT border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container">Tutup</button>

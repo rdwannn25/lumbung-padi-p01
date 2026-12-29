@@ -4,10 +4,11 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Kelola Akun Pengguna Sistem</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Tambah, ubah peran, dan kelola akun Petani Mitra, Pengurus Lumbung, serta Admin Desa</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Akun pengguna</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Buat akun atau ubah peran petani, pengurus, dan admin desa.</p>
   </div>
 </header>
+<p class="demo-note">Data contoh. Perubahan di halaman ini hilang saat halaman dimuat ulang.</p>
 
 <div id="alert-user"></div>
 
@@ -51,7 +52,7 @@
   <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden">
     <div class="p-5 border-b border-outline-variant flex items-center justify-between">
       <h2 class="font-title text-title-lg text-on-surface">Daftar Pengguna Aktif</h2>
-      <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">CRUD Pengguna</span>
+
     </div>
     <div class="w-full overflow-x-auto">
       <table class="w-full text-left border-collapse">
@@ -117,7 +118,7 @@ document.getElementById('form-user').addEventListener('submit', function(e) {
   } else {
     daftarUsers.push({ id: Date.now(), ...payload });
   }
-  document.getElementById('alert-user').innerHTML = `<div class="p-3.5 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-md">Data pengguna berhasil disimpan.</div>`;
+  document.getElementById('alert-user').innerHTML = `<div class="p-3.5 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-md">Daftar contoh diperbarui.</div>`;
   resetFormUser();
   renderUsers();
 });

@@ -4,8 +4,8 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Master Jenis Beras &amp; Varietas</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Kelola klasifikasi mutu beras, varietas gabah, dan standar rendemen penggilingan</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Jenis beras</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Catat varietas, mutu, dan persentase rendemen beras.</p>
   </div>
 </header>
 
@@ -49,7 +49,7 @@
   <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden">
     <div class="p-5 border-b border-outline-variant flex items-center justify-between">
       <h2 class="font-title text-title-lg text-on-surface">Daftar Jenis Beras Terdaftar</h2>
-      <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">CRUD Jenis Beras</span>
+
     </div>
     <div class="w-full overflow-x-auto">
       <table class="w-full text-left border-collapse">

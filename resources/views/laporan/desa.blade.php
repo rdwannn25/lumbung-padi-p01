@@ -25,6 +25,16 @@
         max-width: 100% !important;
       }
     }
+  @media screen {
+      body.bg-obsidian { background:#f4f2e9; color:#243d32; }
+      .no-print a, .no-print button { background:#1f4b39;color:#faf6e9;border-radius:5px; }
+      .print-sheet { box-shadow:none; border-radius:4px; }
+      .print-sheet h1 { font: bold 1.6rem Georgia, serif; color:#183d30; }
+      .print-sheet h2 { color:#1f4b39; }
+      .print-sheet section { overflow-x:auto; }
+      .print-sheet thead { background:#e9eee6; }
+    }
+    @media print { tr,header { break-inside:avoid } }
   </style>
 </head>
 <body class="bg-obsidian text-white print:bg-white print:text-slate-900 font-sans min-h-screen py-8 px-4 sm:px-6">
@@ -39,7 +49,7 @@
 
   <div class="no-print max-w-5xl mx-auto mb-6 flex flex-wrap items-center justify-between gap-3">
     <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-moss border border-moss-border text-white hover:border-lime-sprout text-sm font-semibold transition-colors">
-      <span>← Kembali ke Dashboard</span>
+      <span>← Kembali ke dasbor</span>
     </a>
     <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-lime-sprout hover:bg-lime-bright text-obsidian text-sm font-bold shadow-sm transition-colors">
       <span>Cetak / Simpan PDF</span>
@@ -55,7 +65,7 @@
           </svg>
         </span>
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-[#385A12]">Pemerintah Kabupaten • Kecamatan Sukamaju</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-[#385A12]">Kecamatan Sukamaju</p>
           <h1 class="font-extrabold text-xl sm:text-2xl text-slate-900 mt-0.5">
             PEMERINTAH DESA SUKAMAJU
           </h1>

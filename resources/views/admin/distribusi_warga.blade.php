@@ -4,10 +4,11 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Kelola Distribusi Beras Warga Desa</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Tambah jadwal penyaluran, perbarui status penerimaan per dusun, atau hapus data penyaluran</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Distribusi beras</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Atur jadwal penyaluran dan catat dusun yang sudah menerima beras.</p>
   </div>
 </header>
+<p class="demo-note">Data contoh. Perubahan di halaman ini hilang saat halaman dimuat ulang.</p>
 
 <div id="alert-dist"></div>
 
@@ -54,7 +55,7 @@
   <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden">
     <div class="p-5 border-b border-outline-variant flex items-center justify-between">
       <h2 class="font-title text-title-lg text-on-surface">Rekap Penyaluran Beras Per Dusun</h2>
-      <span class="px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">CRUD Distribusi</span>
+
     </div>
     <div class="w-full overflow-x-auto">
       <table class="w-full text-left border-collapse">
@@ -121,7 +122,7 @@ document.getElementById('form-dist').addEventListener('submit', function(e) {
   } else {
     daftarDistribusi.push({ id: Date.now(), ...payload });
   }
-  document.getElementById('alert-dist').innerHTML = `<div class="p-3.5 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-md">Data distribusi warga berhasil disimpan.</div>`;
+  document.getElementById('alert-dist').innerHTML = `<div class="p-3.5 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-md">Daftar contoh diperbarui.</div>`;
   resetFormDist();
   renderDist();
 });

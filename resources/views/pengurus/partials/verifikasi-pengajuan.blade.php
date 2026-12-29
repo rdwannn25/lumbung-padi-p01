@@ -5,31 +5,31 @@
 
 <div id="panel-verifikasi-anggota5" class="space-y-6 mt-4">
     @if($isAdminPantau)
-        <div class="bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-4 py-3 text-xs text-emerald-300">
+        <div class="bg-primary-container border border-outline-variant rounded-xl px-4 py-3 text-xs text-primary">
             Mode <strong>Admin Desa (Pantau)</strong>: Anda dapat memantau seluruh pengajuan setoran gabah &amp; penarikan beras beserta status verifikasinya.
         </div>
     @endif
 
-    {{-- Antrean Verifikasi Setoran Gabah --}}
-    <div class="bg-[#111914] border border-gray-800 rounded-xl p-6">
+    {{-- Verifikasi setoran gabah --}}
+    <div class="bg-surface border border-outline-variant rounded-xl p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
-                <h2 class="text-lg font-semibold text-white">Antrean Verifikasi Setoran Gabah</h2>
-                <p class="text-sm text-gray-400">Verifikasi berat gabah aktual, gudang tujuan, dan hasil giling beras</p>
+                <h2 class="text-lg font-semibold text-on-surface">Verifikasi setoran gabah</h2>
+                <p class="text-sm text-on-surface-variant">Verifikasi berat gabah aktual, gudang tujuan, dan hasil giling beras</p>
             </div>
             <div class="flex items-center gap-2">
-                <span id="badge-setoran-count" class="px-3 py-1 text-xs font-medium rounded-full bg-amber-900/40 text-amber-400 border border-amber-700/50">
+                <span id="badge-setoran-count" class="px-3 py-1 text-xs font-medium rounded-full bg-secondary-container text-secondary border border-outline-variant">
                     Memuat...
                 </span>
-                <button type="button" onclick="muatUlangVerifikasi()" class="px-3 py-1 text-xs rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800">
-                    Refresh
+                <button type="button" onclick="muatUlangVerifikasi()" class="px-3 py-1 text-xs rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container">
+                    Muat ulang
                 </button>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-300">
-                <thead class="text-xs uppercase text-gray-400 border-b border-gray-800">
+            <table class="w-full text-left text-sm text-on-surface-variant">
+                <thead class="text-xs uppercase text-on-surface-variant border-b border-outline-variant">
                     <tr>
                         <th class="py-3 px-2">Kode &amp; Tanggal</th>
                         <th class="py-3 px-2">Petani &amp; Varietas</th>
@@ -38,35 +38,35 @@
                         <th class="py-3 px-2 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody id="tbody-verifikasi-setoran" class="divide-y divide-gray-800/70">
+                <tbody id="tbody-verifikasi-setoran" class="divide-y divide-outline-variant">
                     <tr>
-                        <td colspan="5" class="py-6 text-center text-gray-500">Memuat data pengajuan setoran...</td>
+                        <td colspan="5" class="py-6 text-center text-on-surface-variant">Memuat data pengajuan setoran...</td>
                     </tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    {{-- Antrean Verifikasi Penarikan Beras --}}
-    <div class="bg-[#111914] border border-gray-800 rounded-xl p-6">
+    {{-- Verifikasi penarikan beras --}}
+    <div class="bg-surface border border-outline-variant rounded-xl p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
-                <h2 class="text-lg font-semibold text-white">Antrean Verifikasi Penarikan Beras</h2>
-                <p class="text-sm text-gray-400">Setujui atau tolak pengajuan penarikan saldo hak beras petani</p>
+                <h2 class="text-lg font-semibold text-on-surface">Verifikasi penarikan beras</h2>
+                <p class="text-sm text-on-surface-variant">Setujui atau tolak pengajuan penarikan saldo hak beras petani</p>
             </div>
             <div class="flex items-center gap-2">
-                <span id="badge-penarikan-count" class="px-3 py-1 text-xs font-medium rounded-full bg-amber-900/40 text-amber-400 border border-amber-700/50 w-fit">
+                <span id="badge-penarikan-count" class="px-3 py-1 text-xs font-medium rounded-full bg-secondary-container text-secondary border border-outline-variant w-fit">
                     Memuat...
                 </span>
-                <button type="button" onclick="muatUlangVerifikasi()" class="px-3 py-1 text-xs rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800">
-                    Refresh
+                <button type="button" onclick="muatUlangVerifikasi()" class="px-3 py-1 text-xs rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container">
+                    Muat ulang
                 </button>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-300">
-                <thead class="text-xs uppercase text-gray-400 border-b border-gray-800">
+            <table class="w-full text-left text-sm text-on-surface-variant">
+                <thead class="text-xs uppercase text-on-surface-variant border-b border-outline-variant">
                     <tr>
                         <th class="py-3 px-2">Kode &amp; Tanggal</th>
                         <th class="py-3 px-2">Petani</th>
@@ -75,9 +75,9 @@
                         <th class="py-3 px-2 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody id="tbody-verifikasi-penarikan" class="divide-y divide-gray-800/70">
+                <tbody id="tbody-verifikasi-penarikan" class="divide-y divide-outline-variant">
                     <tr>
-                        <td colspan="5" class="py-6 text-center text-gray-500">Memuat data pengajuan penarikan...</td>
+                        <td colspan="5" class="py-6 text-center text-on-surface-variant">Memuat data pengajuan penarikan...</td>
                     </tr>
                 </tbody>
             </table>
@@ -87,48 +87,48 @@
 
 {{-- Modal Proses Setoran Gabah --}}
 <div id="modal-proses-setoran" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
-    <div class="bg-[#141e18] border border-gray-700 rounded-xl w-full max-w-md p-6 space-y-4">
+    <div class="bg-surface border border-outline-variant rounded-xl w-full max-w-md p-6 space-y-4">
         <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-white">Proses Verifikasi Setoran</h3>
-            <button type="button" onclick="tutupModalSetoran()" class="text-gray-400 hover:text-white text-sm">Tutup</button>
+            <h3 class="text-lg font-semibold text-on-surface">Proses Verifikasi Setoran</h3>
+            <button type="button" onclick="tutupModalSetoran()" class="text-on-surface-variant hover:text-on-surface text-sm">Tutup</button>
         </div>
-        <div id="modal-setoran-info" class="text-xs text-gray-400 bg-[#0d1410] border border-gray-800 rounded-lg px-3 py-2"></div>
+        <div id="modal-setoran-info" class="text-xs text-on-surface-variant bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2"></div>
         <form id="form-proses-setoran" class="space-y-3">
             <input type="hidden" id="setoran-id">
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Aksi</label>
-                <select id="setoran-aksi" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                <label class="block text-xs text-on-surface-variant mb-1">Aksi</label>
+                <select id="setoran-aksi" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                     <option value="approve">Verifikasi &amp; Selesai Digiling</option>
                     <option value="reject">Tolak Pengajuan</option>
                 </select>
             </div>
             <div id="fields-setoran-aktual" class="space-y-3">
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">Gudang Tujuan</label>
-                    <select id="setoran-gudang-id" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-on-surface-variant mb-1">Gudang Tujuan</label>
+                    <select id="setoran-gudang-id" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                         <option value="">-- Pilih Gudang Tujuan --</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">Berat Gabah Aktual (Kg)</label>
-                    <input type="number" step="0.01" min="1" id="setoran-gabah-aktual" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-on-surface-variant mb-1">Berat Gabah Aktual (Kg)</label>
+                    <input type="number" step="0.01" min="1" id="setoran-gabah-aktual" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">Hasil Beras (Kg)</label>
-                    <input type="number" step="0.01" min="0.1" id="setoran-hasil-beras" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-on-surface-variant mb-1">Hasil Beras (Kg)</label>
+                    <input type="number" step="0.01" min="0.1" id="setoran-hasil-beras" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">Tanggal Diproses</label>
-                    <input type="date" id="setoran-tanggal-proses" value="{{ date('Y-m-d') }}" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-on-surface-variant mb-1">Tanggal Diproses</label>
+                    <input type="date" id="setoran-tanggal-proses" value="{{ date('Y-m-d') }}" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                 </div>
             </div>
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Catatan Pengurus</label>
-                <textarea id="setoran-catatan" rows="2" maxlength="500" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+                <label class="block text-xs text-on-surface-variant mb-1">Catatan Pengurus</label>
+                <textarea id="setoran-catatan" rows="2" maxlength="500" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="tutupModalSetoran()" class="px-4 py-2 text-sm rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800">Batal</button>
-                <button type="submit" id="btn-submit-setoran" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Simpan</button>
+                <button type="button" onclick="tutupModalSetoran()" class="px-4 py-2 text-sm rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container">Batal</button>
+                <button type="submit" id="btn-submit-setoran" class="px-4 py-2 text-sm font-medium rounded-lg bg-primary text-on-primary hover:bg-primary-hover">Simpan</button>
             </div>
         </form>
     </div>
@@ -136,42 +136,42 @@
 
 {{-- Modal Proses Penarikan Beras --}}
 <div id="modal-proses-penarikan" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
-    <div class="bg-[#141e18] border border-gray-700 rounded-xl w-full max-w-md p-6 space-y-4">
+    <div class="bg-surface border border-outline-variant rounded-xl w-full max-w-md p-6 space-y-4">
         <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-white">Proses Penarikan Beras</h3>
-            <button type="button" onclick="tutupModalPenarikan()" class="text-gray-400 hover:text-white text-sm">Tutup</button>
+            <h3 class="text-lg font-semibold text-on-surface">Proses Penarikan Beras</h3>
+            <button type="button" onclick="tutupModalPenarikan()" class="text-on-surface-variant hover:text-on-surface text-sm">Tutup</button>
         </div>
-        <div id="modal-penarikan-info" class="text-xs text-gray-400 bg-[#0d1410] border border-gray-800 rounded-lg px-3 py-2"></div>
+        <div id="modal-penarikan-info" class="text-xs text-on-surface-variant bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2"></div>
         <form id="form-proses-penarikan" class="space-y-3">
             <input type="hidden" id="penarikan-id">
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Aksi</label>
-                <select id="penarikan-aksi" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                <label class="block text-xs text-on-surface-variant mb-1">Aksi</label>
+                <select id="penarikan-aksi" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                     <option value="approve">Setujui &amp; Serahkan Beras</option>
                     <option value="reject">Tolak Pengajuan</option>
                 </select>
             </div>
             <div id="fields-penarikan-approve" class="space-y-3">
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">Gudang Sumber</label>
-                    <select id="penarikan-gudang-id" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-on-surface-variant mb-1">Gudang Sumber</label>
+                    <select id="penarikan-gudang-id" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                         <option value="">-- Pilih Gudang Sumber --</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">Jenis Beras</label>
-                    <select id="penarikan-jenis-beras-id" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-on-surface-variant mb-1">Jenis Beras</label>
+                    <select id="penarikan-jenis-beras-id" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface">
                         <option value="">-- Pilih Jenis Beras --</option>
                     </select>
                 </div>
             </div>
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Catatan Keputusan</label>
-                <textarea id="penarikan-catatan" rows="2" maxlength="500" class="w-full bg-[#0d1410] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+                <label class="block text-xs text-on-surface-variant mb-1">Catatan Keputusan</label>
+                <textarea id="penarikan-catatan" rows="2" maxlength="500" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="tutupModalPenarikan()" class="px-4 py-2 text-sm rounded-lg border border-gray-700 text-gray-300 hover:bg-gray-800">Batal</button>
-                <button type="submit" id="btn-submit-penarikan" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Simpan</button>
+                <button type="button" onclick="tutupModalPenarikan()" class="px-4 py-2 text-sm rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container">Batal</button>
+                <button type="submit" id="btn-submit-penarikan" class="px-4 py-2 text-sm font-medium rounded-lg bg-primary text-on-primary hover:bg-primary-hover">Simpan</button>
             </div>
         </form>
     </div>
@@ -240,15 +240,15 @@ function isPendingStatus(status) {
 function statusBadgeClass(status) {
     const s = String(status || '').trim().toLowerCase();
     if (isPendingStatus(s)) {
-        return 'bg-amber-900/40 text-amber-400 border border-amber-700/40';
+        return 'bg-secondary-container text-secondary border border-outline-variant';
     }
     if (s.includes('selesai') || s.includes('disetujui') || s.includes('diverifikasi')) {
-        return 'bg-emerald-900/40 text-emerald-300 border border-emerald-700/40';
+        return 'bg-primary-container text-primary border border-outline-variant';
     }
     if (s.includes('tolak') || s.includes('batal')) {
-        return 'bg-red-900/40 text-red-400 border border-red-700/40';
+        return 'bg-error-container text-error border border-outline-variant';
     }
-    return 'bg-gray-800 text-gray-300 border border-gray-700';
+    return 'bg-surface-container text-on-surface-variant border border-outline-variant';
 }
 
 function formatApiError(data, fallback) {
@@ -458,7 +458,7 @@ async function muatAntreanSetoran() {
 
     if (!getApiToken()) {
         badge.textContent = 'Error 401';
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Token API tidak ditemukan pada akun aktif. Silakan keluar dan masuk kembali.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-error">Token API tidak ditemukan pada akun aktif. Silakan keluar dan masuk kembali.</td></tr>`;
         return;
     }
 
@@ -470,7 +470,7 @@ async function muatAntreanSetoran() {
         if (!res.ok) {
             const msg = formatApiError(json, res.statusText || 'Akses API ditolak');
             badge.textContent = `Error ${res.status}`;
-            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat setoran (HTTP ${res.status}): ${esc(msg)}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-error">Gagal memuat setoran (HTTP ${res.status}): ${esc(msg)}</td></tr>`;
             return;
         }
 
@@ -487,7 +487,7 @@ async function muatAntreanSetoran() {
         badge.textContent = `${pending.length} Menunggu`;
 
         if (!rows.length) {
-            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada pengajuan setoran gabah.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-on-surface-variant">Belum ada pengajuan setoran gabah.</td></tr>`;
             return;
         }
 
@@ -499,30 +499,30 @@ async function muatAntreanSetoran() {
             const gudang = item.warehouse?.nama_gudang ?? 'Gudang menunggu penentuan';
             const perkiraan = item.estimated_gabah_kg ?? 0;
             const aktual = item.actual_gabah_kg !== null && item.actual_gabah_kg !== undefined
-                ? `<div class="text-xs text-gray-400">Aktual: ${formatKg(item.actual_gabah_kg)} Kg</div>`
+                ? `<div class="text-xs text-on-surface-variant">Aktual: ${formatKg(item.actual_gabah_kg)} Kg</div>`
                 : '';
             const hasilBeras = item.rice_yield_kg !== null && item.rice_yield_kg !== undefined
-                ? `<div class="text-xs text-emerald-400">Beras: ${formatKg(item.rice_yield_kg)} Kg</div>`
+                ? `<div class="text-xs text-primary">Beras: ${formatKg(item.rice_yield_kg)} Kg</div>`
                 : '';
 
             const pendingRow = isPendingStatus(item.status);
             const aksiHtml = IS_ADMIN_PANTAU
-                ? `<span class="text-xs text-gray-400">Pantau saja</span>`
+                ? `<span class="text-xs text-on-surface-variant">Pantau saja</span>`
                 : (pendingRow
-                    ? `<button type="button" onclick="bukaModalSetoran(${Number(item.id)})" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Proses</button>`
-                    : `<span class="text-xs text-gray-500">Selesai</span>`);
+                    ? `<button type="button" onclick="bukaModalSetoran(${Number(item.id)})" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-on-primary hover:bg-primary-hover">Proses</button>`
+                    : `<span class="text-xs text-on-surface-variant">Selesai</span>`);
 
             return `
-                <tr class="hover:bg-white/[0.02]">
+                <tr class="hover:bg-surface-container-low">
                     <td class="py-3 px-2 whitespace-nowrap">
-                        <div class="font-mono text-white font-medium">${esc(kode)}</div>
-                        <div class="text-xs text-gray-500">${esc(tanggal)}</div>
+                        <div class="font-mono text-on-surface font-medium">${esc(kode)}</div>
+                        <div class="text-xs text-on-surface-variant">${esc(tanggal)}</div>
                     </td>
                     <td class="py-3 px-2">
-                        <div class="text-white">${esc(namaPetani)}</div>
-                        <div class="text-xs text-gray-400">${esc(varietas)} &bull; ${esc(gudang)}</div>
+                        <div class="text-on-surface">${esc(namaPetani)}</div>
+                        <div class="text-xs text-on-surface-variant">${esc(varietas)} &bull; ${esc(gudang)}</div>
                     </td>
-                    <td class="py-3 px-2 text-white whitespace-nowrap">
+                    <td class="py-3 px-2 text-on-surface whitespace-nowrap">
                         <div>${formatKg(perkiraan)} Kg</div>
                         ${aktual}
                         ${hasilBeras}
@@ -536,7 +536,7 @@ async function muatAntreanSetoran() {
         }).join('');
     } catch (err) {
         badge.textContent = 'Error';
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat data setoran (kesalahan jaringan/format JSON).</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-error">Gagal memuat data setoran (kesalahan jaringan/format JSON).</td></tr>`;
     }
 }
 
@@ -546,7 +546,7 @@ async function muatAntreanPenarikan() {
 
     if (!getApiToken()) {
         badge.textContent = 'Error 401';
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Token API tidak ditemukan pada akun aktif. Silakan keluar dan masuk kembali.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-error">Token API tidak ditemukan pada akun aktif. Silakan keluar dan masuk kembali.</td></tr>`;
         return;
     }
 
@@ -558,7 +558,7 @@ async function muatAntreanPenarikan() {
         if (!res.ok) {
             const msg = formatApiError(json, res.statusText || 'Akses API ditolak');
             badge.textContent = `Error ${res.status}`;
-            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat penarikan (HTTP ${res.status}): ${esc(msg)}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-error">Gagal memuat penarikan (HTTP ${res.status}): ${esc(msg)}</td></tr>`;
             return;
         }
 
@@ -575,7 +575,7 @@ async function muatAntreanPenarikan() {
         badge.textContent = `${pending.length} Menunggu`;
 
         if (!rows.length) {
-            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500">Belum ada pengajuan penarikan beras.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-on-surface-variant">Belum ada pengajuan penarikan beras.</td></tr>`;
             return;
         }
 
@@ -587,20 +587,20 @@ async function muatAntreanPenarikan() {
 
             const pendingRow = isPendingStatus(item.status);
             const aksiHtml = IS_ADMIN_PANTAU
-                ? `<span class="text-xs text-gray-400">Pantau saja</span>`
+                ? `<span class="text-xs text-on-surface-variant">Pantau saja</span>`
                 : (pendingRow
-                    ? `<button type="button" onclick="bukaModalPenarikan(${Number(item.id)}, 'approve')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#a3e635] text-black hover:bg-[#bef264]">Setujui</button>
-                       <button type="button" onclick="bukaModalPenarikan(${Number(item.id)}, 'reject')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-700 text-red-400 hover:bg-red-900/30">Tolak</button>`
-                    : `<span class="text-xs text-gray-500">Selesai</span>`);
+                    ? `<button type="button" onclick="bukaModalPenarikan(${Number(item.id)}, 'approve')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-on-primary hover:bg-primary-hover">Setujui</button>
+                       <button type="button" onclick="bukaModalPenarikan(${Number(item.id)}, 'reject')" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-outline-variant text-error hover:bg-error-container">Tolak</button>`
+                    : `<span class="text-xs text-on-surface-variant">Selesai</span>`);
 
             return `
-                <tr class="hover:bg-white/[0.02]">
+                <tr class="hover:bg-surface-container-low">
                     <td class="py-3 px-2 whitespace-nowrap">
-                        <div class="font-mono text-white font-medium">${esc(kode)}</div>
-                        <div class="text-xs text-gray-500">${esc(tanggal)}</div>
+                        <div class="font-mono text-on-surface font-medium">${esc(kode)}</div>
+                        <div class="text-xs text-on-surface-variant">${esc(tanggal)}</div>
                     </td>
-                    <td class="py-3 px-2 text-white">${esc(namaPetani)}</td>
-                    <td class="py-3 px-2 text-white whitespace-nowrap">${formatKg(jumlah)} Kg</td>
+                    <td class="py-3 px-2 text-on-surface">${esc(namaPetani)}</td>
+                    <td class="py-3 px-2 text-on-surface whitespace-nowrap">${formatKg(jumlah)} Kg</td>
                     <td class="py-3 px-2 whitespace-nowrap">
                         <span class="px-2.5 py-1 text-xs rounded-full ${statusBadgeClass(item.status)}">${esc(item.status)}</span>
                     </td>
@@ -610,7 +610,7 @@ async function muatAntreanPenarikan() {
         }).join('');
     } catch (err) {
         badge.textContent = 'Error';
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-400">Gagal memuat data penarikan (kesalahan jaringan/format JSON).</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-error">Gagal memuat data penarikan (kesalahan jaringan/format JSON).</td></tr>`;
     }
 }
 

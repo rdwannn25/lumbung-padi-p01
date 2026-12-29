@@ -4,12 +4,12 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Kelola Setoran Gabah Panen</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Ajukan, ubah, atau batalkan jadwal penyetoran gabah hasil panen ke lumbung desa</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Setor gabah</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Tentukan tanggal dan perkiraan berat gabah yang akan disetor.</p>
   </div>
   <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-DEFAULT border border-outline-variant bg-surface font-label text-label-md text-on-surface hover:bg-surface-container transition-colors">
-    <span class="material-symbols-outlined text-title-sm">arrow_back</span>
-    <span>Kembali ke Dashboard</span>
+    <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M20 12H4l7-7M4 12l7 7"/></svg>
+    <span>Kembali ke dasbor</span>
   </a>
 </header>
 
@@ -19,27 +19,21 @@
       <p class="font-body text-body-sm text-on-surface-variant">Total Gabah Terverifikasi</p>
       <p id="kpi-total-gabah" class="font-headline text-headline-sm text-on-surface tabular-nums">-</p>
     </div>
-    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-primary">
-      <span class="material-symbols-outlined text-title-lg">grass</span>
-    </span>
+
   </div>
   <div class="bg-surface border border-outline-variant rounded-md p-4 flex items-center justify-between gap-3">
     <div>
       <p class="font-body text-body-sm text-on-surface-variant">Saldo Hak Beras Saat Ini</p>
       <p id="kpi-saldo-beras" class="font-headline text-headline-sm text-primary tabular-nums">-</p>
     </div>
-    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-secondary-container text-secondary">
-      <span class="material-symbols-outlined text-title-lg">rice_bowl</span>
-    </span>
+
   </div>
   <div class="bg-surface border border-outline-variant rounded-md p-4 flex items-center justify-between gap-3">
     <div>
       <p class="font-body text-body-sm text-on-surface-variant">Antrean Menunggu Verifikasi</p>
       <p id="kpi-antrean-setor" class="font-headline text-headline-sm text-secondary tabular-nums">-</p>
     </div>
-    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-tertiary-container text-tertiary">
-      <span class="material-symbols-outlined text-title-lg">hourglass_top</span>
-    </span>
+
   </div>
 </section>
 
@@ -150,13 +144,13 @@
         <p class="font-body text-body-sm text-on-surface-variant">e-Leuit Lumbung Padi Desa</p>
       </div>
       <button type="button" onclick="tutupModalStruk()" class="text-on-surface-variant hover:text-on-surface print:hidden" aria-label="Tutup">
-        <span class="material-symbols-outlined">close</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
       </button>
     </div>
     <div id="struk-setor-body" class="flex flex-col gap-2 text-body-md"></div>
     <div class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant print:hidden">
       <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md">
-        <span class="material-symbols-outlined text-title-sm">print</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6Z"/></svg>
         <span>Cetak Struk</span>
       </button>
       <button type="button" onclick="tutupModalStruk()" class="px-4 py-2 rounded-DEFAULT border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container">Tutup</button>

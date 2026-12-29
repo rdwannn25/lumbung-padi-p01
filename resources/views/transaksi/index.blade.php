@@ -13,20 +13,20 @@
   <div class="flex flex-col gap-1">
     <h1 class="font-headline text-headline-md text-on-surface">
       @if($isPetaniReadOnly)
-        Riwayat Transaksi Beras Saya
+        Transaksi saya
       @elseif($isAdminAudit)
-        Audit Transaksi Beras Lumbung
+        Audit transaksi
       @else
-        Transaksi Penerimaan &amp; Penyaluran Beras
+        Transaksi beras
       @endif
     </h1>
     <p class="font-body text-body-md text-on-surface-variant">
       @if($isPetaniReadOnly)
-        Pantau seluruh riwayat beras masuk dan penarikan yang tercatat atas akun Anda (read-only).
+        Lihat beras yang masuk dan keluar dari simpanan Anda.
       @elseif($isAdminAudit)
-        Audit seluruh arus keluar-masuk stok beras gudang desa secara transparan (read-only).
+        Periksa penerimaan dan penyaluran beras di setiap gudang.
       @else
-        Catat, koreksi, dan kelola beras masuk serta beras keluar dengan validasi stok otomatis per gudang.
+        Catat penerimaan dan penyaluran beras per gudang.
       @endif
     </p>
   </div>
@@ -34,17 +34,17 @@
   <div class="flex items-center gap-2 shrink-0">
     @if($canManage)
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
-        <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit_note</span>
-        <span>CRUD Pengurus</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M4 5h15M4 11h8M4 17h4M11 20l1-4 7-7 3 3-7 7Z"/></svg>
+        <span>Pengurus</span>
       </span>
     @elseif($isAdminAudit)
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">
-        <span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
         <span>Mode Audit (Read-Only)</span>
       </span>
     @else
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
-        <span class="material-symbols-outlined text-body-md" aria-hidden="true">person</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>
         <span>Riwayat Pribadi (Read-Only)</span>
       </span>
     @endif
@@ -60,9 +60,7 @@
       <span class="font-label text-label-md text-on-surface-variant">Total Transaksi</span>
       <span id="kpi-total-trx" class="font-mono text-headline-md text-on-surface tabular-nums">0</span>
     </div>
-    <span class="inline-flex items-center justify-center w-11 h-11 rounded-DEFAULT bg-surface-container text-on-surface shrink-0" aria-hidden="true">
-      <span class="material-symbols-outlined text-headline-sm">receipt_long</span>
-    </span>
+
   </div>
 
   <div class="bg-surface border border-outline-variant rounded-md p-5 flex items-center justify-between gap-4">
@@ -70,9 +68,7 @@
       <span class="font-label text-label-md text-on-surface-variant">Total Beras Masuk</span>
       <span id="kpi-total-masuk" class="font-mono text-headline-md text-primary tabular-nums">0 Kg</span>
     </div>
-    <span class="inline-flex items-center justify-center w-11 h-11 rounded-DEFAULT bg-primary-container text-on-primary-container shrink-0" aria-hidden="true">
-      <span class="material-symbols-outlined text-headline-sm">south_west</span>
-    </span>
+
   </div>
 
   <div class="bg-surface border border-outline-variant rounded-md p-5 flex items-center justify-between gap-4">
@@ -80,9 +76,7 @@
       <span class="font-label text-label-md text-on-surface-variant">Total Beras Keluar</span>
       <span id="kpi-total-keluar" class="font-mono text-headline-md text-secondary tabular-nums">0 Kg</span>
     </div>
-    <span class="inline-flex items-center justify-center w-11 h-11 rounded-DEFAULT bg-secondary-container text-on-secondary-container shrink-0" aria-hidden="true">
-      <span class="material-symbols-outlined text-headline-sm">north_east</span>
-    </span>
+
   </div>
 </section>
 
@@ -174,7 +168,7 @@
         </label>
 
         <button type="submit" id="btn-submit-trx" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed font-label text-label-lg transition-colors">
-          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">save</span>
+          <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8"/></svg>
           <span id="btn-submit-trx-label">Simpan Transaksi</span>
         </button>
       </form>
@@ -188,7 +182,7 @@
         <h2 class="font-title text-title-lg text-on-surface">Riwayat Transaksi Gudang</h2>
         <div class="flex items-center gap-2">
           <button type="button" onclick="muatUlangSemua()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT border border-outline-variant hover:bg-surface-container font-label text-label-sm text-on-surface transition-colors">
-            <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+            <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M21 9a9 9 0 1 0 0 6M21 3v6h-6"/></svg>
             <span>Muat Ulang</span>
           </button>
         </div>
@@ -263,7 +257,7 @@
     <div class="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
       <h3 id="modal-detail-trx-title" class="font-title text-title-lg text-on-surface">Detail Transaksi Beras</h3>
       <button type="button" onclick="tutupModalDetailTrx()" aria-label="Tutup detail" class="inline-flex items-center justify-center w-8 h-8 rounded-DEFAULT border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
-        <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
       </button>
     </div>
     <div id="modal-detail-trx-body" class="flex flex-col gap-2"></div>

@@ -16,16 +16,16 @@
 
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Buku Digital Riwayat Simpanan</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Catatan lengkap mutasi setoran gabah, rendemen penggilingan, dan penarikan beras</p>
+    <h1 class="font-headline text-headline-md text-on-surface">Riwayat simpanan</h1>
+    <p class="font-body text-body-md text-on-surface-variant">Lihat perubahan saldo dari hasil giling dan penarikan beras.</p>
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <button onclick="eksporCsv()" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-DEFAULT border border-outline-variant bg-surface text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
-      <span class="material-symbols-outlined text-title-sm">download</span>
+      <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
       <span>Ekspor CSV</span>
     </button>
     <button onclick="window.print()" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md transition-colors">
-      <span class="material-symbols-outlined text-title-sm">print</span>
+      <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6Z"/></svg>
       <span>Cetak Buku Simpanan</span>
     </button>
   </div>
@@ -115,7 +115,7 @@
         <p class="font-body text-body-sm text-on-surface-variant">e-Leuit Lumbung Padi Desa</p>
       </div>
       <button type="button" onclick="tutupModalRiwayat()" class="text-on-surface-variant hover:text-on-surface" aria-label="Tutup">
-        <span class="material-symbols-outlined">close</span>
+        <svg aria-hidden="true" class="local-icon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>
       </button>
     </div>
     <div id="modal-riwayat-body" class="flex flex-col gap-2 text-body-md"></div>
