@@ -30,6 +30,15 @@
         <input type="text" id="nama_gudang" placeholder="Lumbung Desa Anggrek (Barat)" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
       </label>
       <label class="flex flex-col gap-1">
+      <span class="font-label text-label-md text-on-surface">Lokasi Gudang</span>
+      <input type="text" id="lokasi" placeholder="Contoh: Dusun Melati" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
+      </label>
+
+<label class="flex flex-col gap-1">
+  <span class="font-label text-label-md text-on-surface">Penanggung Jawab</span>
+  <input type="text" id="penanggung_jawab" placeholder="Nama penanggung jawab" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
+</label>
+      <label class="flex flex-col gap-1">
         <span class="font-label text-label-md text-on-surface">Stok Awal (Kg)</span>
         <input type="number" id="stok_awal" min="0" step="1" placeholder="100" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-mono text-mono-md">
       </label>
@@ -69,16 +78,19 @@
 
 @push('scripts')
 <script>
-let daftarGudang = [
-  { id: 1, kode_gudang: 'GDG-01', nama_gudang: 'Lumbung Desa Melati (Utama)', stok_awal: 100, batas_minimum: 50 },
-  { id: 2, kode_gudang: 'GDG-02', nama_gudang: 'Lumbung Desa Mawar (Timur)', stok_awal: 200, batas_minimum: 50 }
-];
+let daftarGudang = [];
 
 function muatGudang() {
-  axios.get('/api/gudang').then(res => {
-    if (Array.isArray(res.data) && res.data.length) daftarGudang = res.data;
-    renderGudang();
-  }).catch(() => renderGudang());
+  axios.get('/api/gudang')
+    .then(res => {
+      daftarGudang = res.data.data;
+      renderGudang();
+    })
+    .catch(error => {
+      console.error('Gagal memuat data gudang:', error);
+      document.getElementById('alert-gudang').innerHTML =
+        '<div class="p-3">Gagal mengambil data gudang dari database.</div>';
+    });
 }
 
 function renderGudang() {
@@ -102,25 +114,28 @@ document.getElementById('form-gudang').addEventListener('submit', function(e) {
   const payload = {
     kode_gudang: document.getElementById('kode_gudang').value,
     nama_gudang: document.getElementById('nama_gudang').value,
+    lokasi: document.getElementById('lokasi').value,
+    penanggung_jawab: document.getElementById('penanggung_jawab').value,
     stok_awal: parseFloat(document.getElementById('stok_awal').value),
     batas_minimum: parseFloat(document.getElementById('batas_minimum').value),
-  };
+};
 
-  const req = id ? axios.put('/api/gudang/' + id, payload) : axios.post('/api/gudang', payload);
-  req.then(() => muatGudang())
-     .catch(() => {
-       if (id) {
-         const idx = daftarGudang.findIndex(x => x.id == id);
-         if (idx !== -1) daftarGudang[idx] = { ...daftarGudang[idx], ...payload };
-       } else {
-         daftarGudang.push({ id: Date.now(), ...payload });
-       }
-       renderGudang();
-     })
-     .finally(() => {
-       document.getElementById('alert-gudang').innerHTML = `<div class="p-3.5 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-md">Data gudang berhasil disimpan.</div>`;
-       resetFormGudang();
-     });
+  const req = id
+    ? axios.put('/api/gudang/' + id, payload)
+    : axios.post('/api/gudang', payload);
+
+req.then(() => {
+    document.getElementById('alert-gudang').innerHTML =
+        '<div class="p-3.5 bg-primary-container text-on-primary-container">Data gudang berhasil disimpan.</div>';
+
+    resetFormGudang();
+    muatGudang();
+}).catch(error => {
+    console.error('Gagal menyimpan data gudang:', error);
+
+    document.getElementById('alert-gudang').innerHTML =
+        '<div class="p-3.5 bg-error-container text-error">Data gudang gagal disimpan. Periksa kembali data atau koneksi API.</div>';
+});
 });
 
 function editGudang(id) {
@@ -130,6 +145,8 @@ function editGudang(id) {
   document.getElementById('kode_gudang').value = g.kode_gudang;
   document.getElementById('nama_gudang').value = g.nama_gudang;
   document.getElementById('stok_awal').value = g.stok_awal;
+  document.getElementById('lokasi').value = g.lokasi;
+  document.getElementById('penanggung_jawab').value = g.penanggung_jawab;
   document.getElementById('batas_minimum').value = g.batas_minimum;
   document.getElementById('gudang-form-title').innerText = 'Ubah Data Gudang';
   document.getElementById('btn-submit-gudang').innerText = 'Simpan Perubahan';
@@ -137,13 +154,21 @@ function editGudang(id) {
 }
 
 function hapusGudang(id) {
-  if (!confirm('Hapus gudang ini dari sistem?')) return;
-  axios.delete('/api/gudang/' + id)
-    .then(() => muatGudang())
-    .catch(() => {
-      daftarGudang = daftarGudang.filter(x => x.id !== id);
-      renderGudang();
-    });
+    if (!confirm('Hapus gudang ini dari sistem?')) return;
+
+    axios.delete('/api/gudang/' + id)
+        .then(() => {
+            document.getElementById('alert-gudang').innerHTML =
+                '<div class="p-3.5 bg-primary-container text-on-primary-container">Data gudang berhasil dihapus.</div>';
+
+            muatGudang();
+        })
+        .catch(error => {
+            console.error('Gagal menghapus data gudang:', error);
+
+            document.getElementById('alert-gudang').innerHTML =
+                '<div class="p-3.5 bg-error-container text-error">Data gudang gagal dihapus. Gudang mungkin masih memiliki riwayat transaksi.</div>';
+        });
 }
 
 function resetFormGudang() {
