@@ -12,6 +12,7 @@ Route::middleware('api.role')->group(function (): void {
     Route::get('/rekap', [RekapController::class, 'index']);
     Route::get('/gudang', [GudangController::class, 'index']);
     Route::get('/gudang/{id}', [GudangController::class, 'show']);
+    Route::middleware('api.role:petugas,pengurus_lumbung')->group(function (): void {
     Route::get('/jenis-beras', [JenisBerasController::class, 'index']);
     Route::get('/transaksi', [TransaksiBerasController::class, 'index']);
     Route::get('/transaksi/{id}', [TransaksiBerasController::class, 'show']);
