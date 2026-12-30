@@ -64,6 +64,8 @@
           <tr>
             <th class="px-5 py-3 text-on-surface-variant font-label text-label-md">Kode</th>
             <th class="px-5 py-3 text-on-surface-variant font-label text-label-md">Nama Gudang</th>
+            <th class="px-5 py-3 text-on-surface-variant font-label text-label-md">Lokasi</th>
+            <th class="px-5 py-3 text-on-surface-variant font-label text-label-md">Penanggung Jawab</th>
             <th class="px-5 py-3 text-on-surface-variant font-label text-label-md text-right">Stok Awal</th>
             <th class="px-5 py-3 text-on-surface-variant font-label text-label-md text-right">Batas Min.</th>
             <th class="px-5 py-3 text-on-surface-variant font-label text-label-md text-right">Aksi</th>
@@ -93,11 +95,14 @@ function muatGudang() {
     });
 }
 
+
 function renderGudang() {
   document.getElementById('tbody-gudang').innerHTML = daftarGudang.map(g => `
     <tr class="hover:bg-surface-container-low">
       <td class="px-5 py-4 font-mono text-mono-md font-semibold">${g.kode_gudang}</td>
       <td class="px-5 py-4 font-body text-body-md font-medium">${g.nama_gudang}</td>
+      <td class="px-5 py-4">${g.lokasi ?? '-'}</td>
+      <td class="px-5 py-4">${g.penanggung_jawab ?? '-'}</td>
       <td class="px-5 py-4 text-right font-mono text-mono-md tabular-nums">${g.stok_awal} Kg</td>
       <td class="px-5 py-4 text-right font-mono text-mono-md text-on-surface-variant tabular-nums">${g.batas_minimum} Kg</td>
       <td class="px-5 py-4 text-right whitespace-nowrap space-x-2">
