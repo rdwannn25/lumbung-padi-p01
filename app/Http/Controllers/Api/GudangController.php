@@ -20,6 +20,15 @@ class GudangController extends Controller
 
         return response()->json(['status' => 'success', 'data' => $data]);
     }
+    public function show($id)
+{
+    $gudang = Gudang::findOrFail($id);
+
+    return response()->json([
+        'status' => 'success',
+        'data' => $gudang
+    ]);
+}
 
     public function store(Request $request)
     {
