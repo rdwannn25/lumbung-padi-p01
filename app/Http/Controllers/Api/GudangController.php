@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers\Api;
@@ -79,7 +78,7 @@ class GudangController extends Controller
         ]);
     }
 
-    public function destroy($id)
+        public function destroy($id)
     {
         $gudang = Gudang::findOrFail($id);
 
