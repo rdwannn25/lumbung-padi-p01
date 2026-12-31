@@ -277,7 +277,7 @@ Route::post('/demo/switch-role', function (Request $request) {
     $emailMap = [
         'petani' => 'petani@lumbung.desa.id',
         'pengurus_lumbung' => 'pengurus@lumbung.desa.id',
-        'admin_desa' => 'admin@lumbung.desa.id',
+      'admin_desa' => 'admin@lumbung.test',  
     ];
     $targetEmail = $emailMap[$request->input('role')] ?? null;
     if ($targetEmail && ($user = User::where('email', $targetEmail)->first())) {
@@ -343,10 +343,18 @@ Route::middleware('auth')->group(function () {
     // 4. HALAMAN KHUSUS MENU ADMIN DESA (Data Gudang, Rekap Stok, Distribusi Warga, Pengguna)
     Route::prefix('admin')->group(function () {
         Route::get('/gudang', function () {
-            abort_unless(auth()->user()->role === 'admin_desa', 403);
+    abort_unless(
+        in_array(auth()->user()->role, [
+            'admin_desa',
+            'pengurus_lumbung',
+            'petugas',
+            'petani'
+        ]),
+        403
+    );
 
-            return view('gudang.index');
-        })->name('admin.gudang.index');
+    return view('gudang.index');
+})->name('admin.gudang.index');
 
         Route::get('/rekap-stok', function () {
             abort_unless(auth()->user()->role === 'admin_desa', 403);
