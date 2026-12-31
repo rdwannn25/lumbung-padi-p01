@@ -1,0 +1,823 @@
+{
+  "info": {
+    "name": "e-Leuit REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Anggota 2. Gunakan database uji lokal. Isi token pengurus pada token, lalu token_admin dan token_petani dari kolom users.api_token. Jalankan seluruh folder berurutan dengan Collection Runner. Rendemen disimpan sebagai rasio, misalnya 0.65 untuk 65%."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_petani",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_salah",
+      "value": "tidak-valid",
+      "type": "string"
+    },
+    {
+      "key": "kode_uji",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_uji",
+      "value": "0",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "02 - Jenis Beras",
+      "item": [
+        {
+          "name": "Daftar varietas",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Daftar\", () => pm.expect(json.data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah varietas uji",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/jenis-beras",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Premium\",\n  \"default_yield_rate\": 0.65,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"kode_uji\", \"UJI-\" + Date.now());",
+                  "pm.collectionVariables.set(\"id_uji\", \"0\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"id_uji\", String(json.data.id));",
+                  "pm.test(\"Kode tersimpan\", () => pm.expect(json.data.kode_jenis).to.eql(pm.collectionVariables.get(\"kode_uji\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cari kode dan filter mutu",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras?search={{kode_uji}}&mutu=Premium",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Hanya varietas uji\", () => {",
+                  "  pm.expect(json.data).to.have.lengthOf(1);",
+                  "  pm.expect(String(json.data[0].id)).to.eql(pm.collectionVariables.get(\"id_uji\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail varietas",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Rendemen 65%\", () => pm.expect(json.data.default_yield_rate).to.eql(0.65));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah mutu dan rendemen",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Medium\",\n  \"default_yield_rate\": 0.63,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Rendemen diperbarui\", () => pm.expect(json.data.default_yield_rate).to.eql(0.63));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cari nama setelah perubahan",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras?search=Sintanur&mutu=Medium",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});",
+                  "pm.test(\"Mutu tersimpan\", () => pm.expect(json.data.some(x => x.kode_jenis === pm.collectionVariables.get(\"kode_uji\") && x.kualitas === \"Medium\")).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kode ganda ditolak",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/jenis-beras",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Premium\",\n  \"default_yield_rate\": 0.65,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});",
+                  "pm.test(\"Kesalahan kode\", () => pm.expect(json.errors).to.have.property(\"kode_jenis\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rendemen di atas 100% ditolak",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Premium\",\n  \"default_yield_rate\": 1.2,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});",
+                  "pm.test(\"Kesalahan rendemen\", () => pm.expect(json.errors).to.have.property(\"default_yield_rate\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin boleh melihat detail",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin tidak boleh POST",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/jenis-beras",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Premium\",\n  \"default_yield_rate\": 0.65,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin tidak boleh PUT",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Premium\",\n  \"default_yield_rate\": 0.65,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin tidak boleh DELETE",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petani boleh melihat detail",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_petani}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petani tidak boleh POST",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/jenis-beras",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_petani}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Premium\",\n  \"default_yield_rate\": 0.65,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petani tidak boleh PUT",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_petani}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_jenis\": \"{{kode_uji}}\",\n  \"nama_jenis\": \"Sintanur Uji\",\n  \"kualitas\": \"Premium\",\n  \"default_yield_rate\": 0.65,\n  \"keterangan\": \"Uji integrasi e-Leuit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petani tidak boleh DELETE",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_petani}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus data uji",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Data yang dihapus tidak ditemukan",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras/{{id_uji}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token salah ditolak",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/jenis-beras",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_salah}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Kontrak JSON\", () => {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.message).to.be.a(\"string\");",
+                  "  pm.expect(json).to.have.property(\"errors\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

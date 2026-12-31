@@ -74,3 +74,8 @@ summary span { overflow-wrap:anywhere }
   .masthead .tools { gap:0 }
   .masthead .btn span { display:none }
 }
+
+.mill select {
+  width:100%; padding:10px; margin-top:6px; font:inherit;
+  border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink);
+}

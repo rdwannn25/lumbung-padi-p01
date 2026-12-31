@@ -23,7 +23,7 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
-            'password' => ['required'],
+            'password' => ['required', 'string'],
         ], [
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
@@ -73,7 +73,7 @@ class AuthController extends Controller
         ];
 
         $user = User::where('email', $emailMap[$validated['role']])
-            ->orWhere('role', $validated['role'])
+            ->where('role', $validated['role'])
             ->firstOrFail();
 
         if (empty($user->api_token)) {

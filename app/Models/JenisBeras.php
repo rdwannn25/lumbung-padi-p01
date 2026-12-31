@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JenisBeras extends Model
 {
+    public const MUTU = ['Premium', 'Medium', 'Cadangan Pemerintah'];
+
     protected $table = 'jenis_beras';
 
     protected $fillable = [
@@ -32,5 +34,10 @@ class JenisBeras extends Model
     public function grainDeposits(): HasMany
     {
         return $this->hasMany(GrainDeposit::class, 'jenis_beras_id');
+    }
+
+    public function withdrawals(): HasMany
+    {
+        return $this->hasMany(RiceWithdrawalRequest::class, 'jenis_beras_id');
     }
 }

@@ -12,7 +12,6 @@ Route::middleware('api.role')->group(function (): void {
     Route::get('/rekap', [RekapController::class, 'index']);
     Route::get('/gudang', [GudangController::class, 'index']);
     Route::get('/gudang/{id}', [GudangController::class, 'show']);
-    Route::get('/jenis-beras', [JenisBerasController::class, 'index']);
     Route::get('/transaksi', [TransaksiBerasController::class, 'index']);
     Route::get('/transaksi/{id}', [TransaksiBerasController::class, 'show']);
     Route::get('/transaksi-beras', [TransaksiBerasController::class, 'index']);
@@ -22,6 +21,11 @@ Route::middleware('api.role')->group(function (): void {
     Route::get('/penarikan-beras', [PenarikanBerasController::class, 'index']);
     Route::get('/penarikan-beras/{id}', [PenarikanBerasController::class, 'show']);
     Route::get('/riwayat-simpanan', [SetoranGabahController::class, 'riwayat']);
+});
+
+Route::middleware('api.role:petani,admin_desa,pengurus_lumbung,petugas')->group(function (): void {
+    Route::get('/jenis-beras', [JenisBerasController::class, 'index']);
+    Route::get('/jenis-beras/{id}', [JenisBerasController::class, 'show']);
 });
 
 Route::middleware('api.role:petani,pengurus_lumbung,petugas')->group(function (): void {
