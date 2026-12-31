@@ -40,6 +40,10 @@
         </a>
 
         @if($role === 'petani')
+        <a href="{{ route('admin.gudang.index') }}"
+   aria-current="{{ request()->routeIs('admin.gudang.*') ? 'page' : 'false' }}">
+    <span>Data Gudang</span>
+</a>
           <a href="{{ route('petani.setor.index') }}" aria-current="{{ request()->routeIs('petani.setor.*') ? 'page' : 'false' }}">
             
             <span>Setor Gabah</span>
@@ -53,6 +57,10 @@
             <span>Riwayat Simpanan</span>
           </a>
         @elseif(in_array($role, ['pengurus_lumbung', 'petugas']))
+        <a href="{{ route('admin.gudang.index') }}"
+   aria-current="{{ request()->routeIs('admin.gudang.*') ? 'page' : 'false' }}">
+    <span>Data Gudang</span>
+</a>
           <a href="{{ route('pengurus.petani.index') }}" aria-current="{{ request()->routeIs('pengurus.petani.*') ? 'page' : 'false' }}">
             
             <span>Petani Terdaftar</span>
