@@ -152,10 +152,25 @@ function editUser(id) {
   document.getElementById('btn-batal-user').hidden = false;
 }
 
-function hapusUser(id) {
+async function hapusUser(id) {
   if (!confirm('Hapus akun pengguna ini?')) return;
-  daftarUsers = daftarUsers.filter(x => x.id !== id);
-  renderUsers();
+
+  const response = await fetch(
+    `{{ url('/admin/pengguna') }}/${id}`,
+    {
+      method: 'DELETE',
+      headers: {
+        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        'Accept': 'application/json'
+      }
+    }
+  );
+
+  if (response.ok) {
+    window.location.reload();
+  } else {
+    alert('Gagal menghapus pengguna.');
+  }
 }
 
 function resetFormUser() {
