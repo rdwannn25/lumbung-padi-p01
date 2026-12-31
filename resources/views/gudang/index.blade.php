@@ -1,6 +1,11 @@
 @extends('layouts.app')
 @section('title', 'Data Gudang')
 
+@php
+    $role = auth()->user()->role;
+    $canManageGudang = $role === 'admin_desa';
+@endphp
+
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
@@ -12,6 +17,7 @@
 <div id="alert-gudang"></div>
 
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  @if($canManageGudang)
   <!-- Form Create & Update Gudang -->
   <div class="lg:col-span-4 bg-surface border border-outline-variant rounded-md p-6 flex flex-col gap-4">
     <div class="flex items-center justify-between">
@@ -51,6 +57,7 @@
       </button>
     </form>
   </div>
+  @endif
 
   <!-- Tabel Read, Update, Delete Gudang -->
   <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden">
@@ -80,6 +87,7 @@
 
 @push('scripts')
 <script>
+  const canManageGudang = @json($canManageGudang);
 let daftarGudang = [];
 
 function muatGudang() {
@@ -106,14 +114,19 @@ function renderGudang() {
       <td class="px-5 py-4 text-right font-mono text-mono-md tabular-nums">${g.stok_awal} Kg</td>
       <td class="px-5 py-4 text-right font-mono text-mono-md text-on-surface-variant tabular-nums">${g.batas_minimum} Kg</td>
       <td class="px-5 py-4 text-right whitespace-nowrap space-x-2">
-        <button onclick="editGudang(${g.id})" class="px-2.5 py-1 rounded-DEFAULT border border-outline-variant hover:bg-surface-container font-label text-label-sm text-primary">Edit</button>
-        <button onclick="hapusGudang(${g.id})" class="px-2.5 py-1 rounded-DEFAULT border border-error/30 hover:bg-error-container font-label text-label-sm text-error">Hapus</button>
+        ${canManageGudang ? `
+          <button onclick="editGudang(${g.id})" class="px-2.5 py-1 rounded-DEFAULT border border-outline-variant hover:bg-surface-container font-label text-label-sm text-primary">Edit</button>
+          <button onclick="hapusGudang(${g.id})" class="px-2.5 py-1 rounded-DEFAULT border border-error/30 hover:bg-error-container font-label text-label-sm text-error">Hapus</button>
+        ` : 'Hanya lihat'}
       </td>
     </tr>
   `).join('');
 }
 
-document.getElementById('form-gudang').addEventListener('submit', function(e) {
+const formGudang = document.getElementById('form-gudang');
+
+if (formGudang) {
+  formGudang.addEventListener('submit', function(e) {
   e.preventDefault();
   const id = document.getElementById('gudang_id').value;
   const payload = {
@@ -138,10 +151,17 @@ req.then(() => {
 }).catch(error => {
     console.error('Gagal menyimpan data gudang:', error);
 
+    const pesan = error.response?.data?.message
+        || error.message
+        || 'Penyebab belum diketahui';
+
     document.getElementById('alert-gudang').innerHTML =
-        '<div class="p-3.5 bg-error-container text-error">Data gudang gagal disimpan. Periksa kembali data atau koneksi API.</div>';
+        `<div class="p-3.5 bg-error-container text-error">
+            Gagal menyimpan: ${pesan}
+        </div>`;
 });
 });
+}
 
 function editGudang(id) {
   const g = daftarGudang.find(x => x.id === id);
