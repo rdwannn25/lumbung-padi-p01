@@ -366,5 +366,21 @@ Route::middleware('auth')->group(function () {
 
             return view('admin.pengguna');
         })->name('admin.users.index');
+        Route::get('/pengguna', function () {
+    abort_unless(auth()->user()->role === 'admin_desa', 403);
+
+    return view('admin.pengguna');
+})->name('admin.users.index');
+
+Route::middleware(function ($request, $next) {
+    abort_unless(auth()->user()->role === 'admin_desa', 403);
+    return $next($request);
+})->group(function () {
+    Route::post('/pengguna', [UserController::class, 'store'])->name('admin.users.store');
+    Route::put('/pengguna/{id}', [UserController::class, 'update'])->name('admin.users.update');
+    Route::delete('/pengguna/{id}', [UserController::class, 'destroy'])->name('admin.users.destroy');
+});
+    });
+});
     });
 });
