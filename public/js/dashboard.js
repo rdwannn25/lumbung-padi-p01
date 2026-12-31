@@ -7,6 +7,13 @@
   const kg = value => value == null ? '—' : numbers.format(value) + ' kg';
   const write = (id, value) => { if (byId(id)) byId(id).textContent = value ?? '—'; };
   const labels = farmer ? ['Gabah','Beras'] : ['Masuk','Keluar'];
+  function showStatus(id, label, tone) {
+    const node = byId(id);
+    if (!node) return;
+    node.classList.remove('text-primary', 'text-secondary', 'text-error', 'text-on-surface-variant');
+    node.classList.add(tone || 'text-on-surface-variant');
+    write(id, label);
+  }
   function plot(points) {
     chart.replaceChildren();
     if (!points.length) {
@@ -48,7 +55,9 @@
     write('taken',kg(m.total_rice_withdrawn_kg));
     write('times',m.withdrawal_count + ' kali penarikan');
     write('yield','Rendemen rata-rata ' + numbers.format(m.average_yield_pct) + '%');
-    write('last',m.last_deposit_status);
+    showStatus('last', m.last_deposit_status, {
+      verified: 'text-primary', pending: 'text-secondary', rejected: 'text-error'
+    }[m.last_deposit_code]);
     write('warehouse',m.last_deposit_subtitle);
     payload.data.slice().sort((a,b) => String(b.deposit_date).localeCompare(String(a.deposit_date)) || b.id - a.id).slice(0,3).forEach(item => {
       const milled = item.status === 'Selesai Digiling';
@@ -66,7 +75,9 @@
     write('ind-gudang-kritis',ind.jumlah_gudang_kritis + ' dari ' + ind.total_gudang);
     write('ind-masuk',kg(ind.total_penerimaan_kg));
     write('ind-keluar',kg(byId('members') ? ind.total_penyaluran_warga_kg : ind.total_penyaluran_kg));
-    write('food',ind.ketahanan_status);
+    showStatus('food', ind.ketahanan_status, {
+      Aman: 'text-primary', Waspada: 'text-secondary', Kritis: 'text-error'
+    }[ind.ketahanan_status]);
     write('members',ind.registered_farmers_count);
     write('groups',ind.poktan_count + ' kelompok tani');
     write('families',ind.total_kk_penerima + ' keluarga penerima');

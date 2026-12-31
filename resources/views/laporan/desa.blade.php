@@ -32,6 +32,14 @@
       }
     }
     @media screen {
+      html[data-theme="dark"] { color-scheme:dark; }
+      .no-print :focus-visible { outline:3px solid rgb(var(--c-secondary)); outline-offset:4px; }
+      .no-print button:last-child:hover { background:rgb(var(--c-secondary-hover)); }
+      .no-print :is(a,button):hover { background:rgb(var(--c-primary-hover)); }
+      @media(max-width:639px) {
+        main.print-sheet { padding:16px; }
+        .print-sheet section { min-width:0; }
+      }
       body.bg-obsidian { background:rgb(var(--c-bg)); color:rgb(var(--c-on-bg)); }
       .no-print a, .no-print button { background:rgb(var(--c-primary));color:rgb(var(--c-on-primary));border-radius:5px; }
       .no-print button:last-child { background:rgb(var(--c-secondary));color:rgb(var(--c-on-secondary)); }
@@ -119,8 +127,13 @@
         </div>
         <div class="p-3.5 rounded-lg border border-[#D3D9CC] bg-[#F4F5EF]">
           <p class="text-[11px] font-medium text-slate-500">Ketahanan Pangan</p>
-          <p class="font-bold text-lg text-[#385A12] mt-1">
-            {{ $ind['ketahanan_status'] ?? 'Aman' }} ({{ number_format($ind['ketahanan_bulan'] ?? 0, 1, ',', '.') }} Bln)
+          <p class="font-bold text-lg mt-1 {{ match ($ind['ketahanan_status'] ?? null) {
+            'Kritis' => 'text-red-700',
+            'Waspada' => 'text-[#B45309]',
+            'Aman' => 'text-[#385A12]',
+            default => 'text-slate-600',
+          } }}">
+            {{ $ind['ketahanan_status'] ?? 'Belum tersedia' }} ({{ number_format($ind['ketahanan_bulan'] ?? 0, 1, ',', '.') }} Bln)
           </p>
         </div>
         <div class="p-3.5 rounded-lg border border-[#D3D9CC] bg-[#F4F5EF]">
