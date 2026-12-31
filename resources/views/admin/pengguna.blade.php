@@ -108,25 +108,35 @@ function renderUsers() {
   `).join('');
 }
 
-document.getElementById('form-user').addEventListener('submit', function(e) {
+document.getElementById('form-user').addEventListener('submit', async function(e) {
   e.preventDefault();
-  const id = document.getElementById('user_id').value;
-  const payload = {
-    name: document.getElementById('user_name').value,
-    email: document.getElementById('user_email').value,
-    role: document.getElementById('user_role').value,
-    poktan: document.getElementById('user_poktan').value,
-  };
 
-  if (id) {
-    const idx = daftarUsers.findIndex(x => x.id == id);
-    if (idx !== -1) daftarUsers[idx] = { ...daftarUsers[idx], ...payload };
+  const id = document.getElementById('user_id').value;
+  const url = id
+    ? `{{ url('/admin/pengguna') }}/${id}`
+    : `{{ route('admin.users.store') }}`;
+
+  const data = new FormData();
+  data.append('_token', '{{ csrf_token() }}');
+  data.append('name', document.getElementById('user_name').value);
+  data.append('email', document.getElementById('user_email').value);
+  data.append('role', document.getElementById('user_role').value);
+  data.append('poktan', document.getElementById('user_poktan').value);
+
+  if (id) data.append('_method', 'PUT');
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Accept': 'application/json' },
+    body: data
+  });
+
+  if (response.ok) {
+    window.location.reload();
   } else {
-    daftarUsers.push({ id: Date.now(), ...payload });
+    const result = await response.json().catch(() => ({}));
+    alert(result.message || 'Data gagal disimpan.');
   }
-  document.getElementById('alert-user').innerHTML = `<div class="p-3.5 rounded-DEFAULT bg-primary-container text-on-primary-container font-body text-body-md">Daftar contoh diperbarui.</div>`;
-  resetFormUser();
-  renderUsers();
 });
 
 function editUser(id) {
