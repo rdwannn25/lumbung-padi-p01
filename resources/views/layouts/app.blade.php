@@ -34,6 +34,7 @@
     </div>
     <div class="account"><b>{{ auth()->user()->name }}</b><span>{{ $roleLabel }}</span></div>
     <nav aria-label="Menu e-Leuit" class="flex flex-col gap-1.5">
+        <span class="caption">Menu Utama</span>
         <a href="{{ route('dashboard') }}" aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}">
           
           <span>Dasbor</span>
@@ -94,7 +95,10 @@
 
         @if(in_array($role, ['admin_desa', 'petani'], true))
           <div class="report-links">
-            <span class="caption">Laporan</span>
+            <span class="caption">Transparansi &amp; Pantauan</span>
+            <a href="{{ route('jenis_beras.index') }}" aria-current="{{ request()->routeIs('jenis_beras.*') ? 'page' : 'false' }}">
+              <span>Jenis Beras</span>
+            </a>
             <a href="{{ route('transaksi.index') }}" aria-current="{{ request()->routeIs('transaksi.*') ? 'page' : 'false' }}">
               
               <span>{{ $role === 'admin_desa' ? 'Audit Transaksi Beras' : 'Riwayat Transaksi Beras' }}</span>

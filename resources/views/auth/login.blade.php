@@ -26,7 +26,7 @@
       <button class="btn" type="submit">Masuk <span aria-hidden="true">→</span></button>
     </form>
     @env('local')
-      <details><summary></summary><div class="demo">
+      <details><summary>Gunakan akun demo</summary><div class="demo">
         <button data-demo="petani">Petani</button><button data-demo="pengurus">Pengurus</button><button data-demo="admin">Admin desa</button>
       </div></details>
     @endenv

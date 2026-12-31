@@ -30,16 +30,22 @@
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
 
   const grain = document.querySelector('#grain');
-  const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits:2 });
-  function calculate() {
-    const kg = grain.valueAsNumber;
-    document.querySelector('#weight').value = format.format(kg) + ' kg';
-    document.querySelector('#rice').value = format.format(kg * 0.62) + ' kg';
-    grain.setAttribute('aria-valuetext', kg + ' kg');
+  const variety = document.querySelector('#variety');
+  if (grain && variety) {
+    const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits:2 });
+    function calculate() {
+      const kg = grain.valueAsNumber;
+      const rate = Number(variety.value);
+      document.querySelector('#weight').value = format.format(kg) + ' kg';
+      document.querySelector('#rate').textContent = format.format(rate * 100) + '%';
+      document.querySelector('#rice').value = format.format(kg * rate) + ' kg';
+      grain.setAttribute('aria-valuetext', kg + ' kg');
+    }
+    grain.addEventListener('input', calculate);
+    variety.addEventListener('change', calculate);
+    calculate();
+    document.querySelector('.mill').hidden = false;
   }
-  grain.addEventListener('input', calculate);
-  calculate();
-  document.querySelector('.mill').hidden = false;
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

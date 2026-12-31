@@ -86,13 +86,23 @@
     </section>
     <section id="layanan" class="row">
       <div><p class="label">Layanan</p><h2>Dari gabah <br>ke beras</h2>
+        @if(count($varieties))
         <div class="mill" hidden>
           <h3>Simulasi hasil giling</h3>
+          <label for="variety">Varietas dan mutu</label>
+          <select id="variety">
+            @foreach($varieties as $variety)
+              <option value="{{ $variety->default_yield_rate }}">{{ $variety->kode_jenis }} · {{ $variety->nama_jenis }} · {{ $variety->kualitas }}</option>
+            @endforeach
+          </select>
           <label for="grain">Berat gabah <output for="grain" id="weight">100 kg</output></label>
           <input type="range" id="grain" min="1" max="1000" value="100">
-          <div>Perkiraan beras <output for="grain" id="rice">62 kg</output></div>
-          <small>Contoh rendemen 62%. Saldo mengikuti hasil giling yang dicatat pengurus.</small>
+          <div>Perkiraan beras <output for="grain variety" id="rice">—</output></div>
+          <small>Acuan rendemen <strong id="rate"></strong>. Saldo mengikuti hasil giling yang dicatat pengurus.</small>
         </div>
+        @else
+          <p class="empty">Simulasi tersedia setelah pengurus mendaftarkan varietas beras.</p>
+        @endif
       </div>
       <div class="steps">
         <article><h3>Setor gabah</h3><p>Ajukan tanggal setoran, jenis padi, dan perkiraan berat. Pengurus mencatat berat hasil timbang saat gabah diterima.</p></article>

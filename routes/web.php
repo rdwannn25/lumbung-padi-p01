@@ -3,9 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LaporanDesaController;
 use App\Http\Controllers\UserController;
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\JenisBeras;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -19,7 +17,9 @@ Route::get('/', function () {
     $totalKeluar = 0;
     $totalTransaksi = 0;
     $listGudang = [];
-    $listJenisBeras = [];
+    $listJenisBeras = Schema::hasTable('jenis_beras')
+        ? JenisBeras::orderBy('kode_jenis')->get(['kode_jenis', 'nama_jenis', 'kualitas', 'default_yield_rate'])
+        : collect();
     $listTransaksi = [];
 
     $buatItemAman = function (array $data) {
@@ -149,28 +149,6 @@ Route::get('/', function () {
             }
         }
 
-        if (Schema::hasTable('jenis_beras')) {
-            $listJenisBeras = DB::table('jenis_beras')->get()->map(function ($j) use ($buatItemAman) {
-                $arr = (array) $j;
-                $nama = $j->nama_jenis ?? $j->nama ?? 'Beras Desa';
-                $kode = $j->kode_jenis ?? $j->kode ?? 'BRS';
-                $stok = $j->stok ?? $j->stok_kg ?? $j->sisa_stok ?? 0;
-
-                $arr['nama'] = $nama;
-                $arr['nama_jenis'] = $nama;
-                $arr['kode'] = $kode;
-                $arr['kode_jenis'] = $kode;
-                $arr['mutu'] = $j->mutu ?? $j->kualitas ?? 'Medium';
-                $arr['kualitas'] = $arr['mutu'];
-                $arr['rendemen'] = $j->rendemen ?? 64;
-                $arr['deskripsi'] = $j->deskripsi ?? $j->keterangan ?? 'Beras hasil panen petani mitra lumbung desa.';
-                $arr['keterangan'] = $arr['deskripsi'];
-                $arr['stok'] = $stok;
-                $arr['stok_kg'] = $stok;
-
-                return $buatItemAman($arr);
-            })->all();
-        }
     } catch (Throwable $e) {
         // Tetap tampilkan beranda dengan nilai aman
     }
@@ -269,25 +247,11 @@ Route::get('/', function () {
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Pengalih peran cepat untuk pengujian demo (hanya aktif di environment local)
-Route::post('/demo/switch-role', function (Request $request) {
-    abort_unless(app()->environment('local'), 403);
-
-    $emailMap = [
-        'petani' => 'petani@lumbung.desa.id',
-        'pengurus_lumbung' => 'pengurus@lumbung.desa.id',
-      'admin_desa' => 'admin@lumbung.test',  
-    ];
-    $targetEmail = $emailMap[$request->input('role')] ?? null;
-    if ($targetEmail && ($user = User::where('email', $targetEmail)->first())) {
-        Auth::login($user);
-        $request->session()->regenerate();
-    }
-
-    return redirect()->route('dashboard');
-})->middleware('auth')->name('demo.switch_role');
+Route::post('/demo/switch-role', [AuthController::class, 'switchDemoRole'])
+    ->middleware('auth')->name('demo.switch_role');
 
 Route::middleware('auth')->group(function () {
     // 1. DASHBOARD (Khusus Pelaporan Data & Grafik Semua Peran)
@@ -328,9 +292,13 @@ Route::middleware('auth')->group(function () {
         })->name('pengurus.petani.index');
 
         Route::get('/jenis-beras', function () {
-            abort_unless(in_array(auth()->user()->role, ['pengurus_lumbung', 'petugas']), 403);
+            $role = auth()->user()->role;
+            abort_unless(in_array($role, ['pengurus_lumbung', 'petugas', 'admin_desa', 'petani'], true), 403);
 
-            return view('jenis_beras.index');
+            return view('jenis_beras.index', [
+                'canManage' => in_array($role, ['pengurus_lumbung', 'petugas'], true),
+                'qualities' => JenisBeras::MUTU,
+            ]);
         })->name('jenis_beras.index');
 
         Route::get('/transaksi', function () {
@@ -344,18 +312,18 @@ Route::middleware('auth')->group(function () {
     // 4. HALAMAN KHUSUS MENU ADMIN DESA (Data Gudang, Rekap Stok, Distribusi Warga, Pengguna)
     Route::prefix('admin')->group(function () {
         Route::get('/gudang', function () {
-    abort_unless(
-        in_array(auth()->user()->role, [
-            'admin_desa',
-            'pengurus_lumbung',
-            'petugas',
-            'petani'
-        ]),
-        403
-    );
+            abort_unless(
+                in_array(auth()->user()->role, [
+                    'admin_desa',
+                    'pengurus_lumbung',
+                    'petugas',
+                    'petani',
+                ]),
+                403
+            );
 
-    return view('gudang.index');
-})->name('admin.gudang.index');
+            return view('gudang.index');
+        })->name('admin.gudang.index');
 
         Route::get('/rekap-stok', function () {
             abort_unless(auth()->user()->role === 'admin_desa', 403);
@@ -369,17 +337,19 @@ Route::middleware('auth')->group(function () {
             return view('admin.distribusi_warga');
         })->name('admin.distribusi.index');
 
-           
-Route::get('/pengguna', function () {
-    abort_unless(auth()->user()->role === 'admin_desa', 403);
+        Route::get('/pengguna', function () {
+            abort_unless(auth()->user()->role === 'admin_desa', 403);
 
-    return view('admin.pengguna');
-})->name('admin.users.index');
+            return view('admin.pengguna');
+        })->name('admin.users.index');
 
-Route::post('/pengguna', [UserController::class, 'store'])
-    ->name('admin.users.store');
+        Route::post('/pengguna', [UserController::class, 'store'])
+            ->name('admin.users.store');
 
-Route::put('/pengguna/{id}', [UserController::class, 'update'])->name('admin.users.update');
-Route::delete('/pengguna/{id}', [UserController::class, 'destroy'])->name('admin.users.destroy');
-});
-}); // tutup middleware auth   
+        Route::put('/pengguna/{id}', [UserController::class, 'update'])
+            ->name('admin.users.update');
+
+        Route::delete('/pengguna/{id}', [UserController::class, 'destroy'])
+            ->name('admin.users.destroy');
+    });
+}); // tutup middleware auth
