@@ -73,11 +73,17 @@
 
 @push('scripts')
 <script>
-let daftarUsers = [
-  { id: 1, name: 'Budi Santoso', email: 'petani@lumbung.desa.id', role: 'petani', poktan: 'Poktan Tani Makmur' },
-  { id: 2, name: 'Siti Aminah', email: 'pengurus@lumbung.desa.id', role: 'pengurus_lumbung', poktan: 'Pengurus Unit Lumbung' },
-  { id: 3, name: 'H. Ahmad Fauzi', email: 'admin@lumbung.desa.id', role: 'admin_desa', poktan: 'Pemerintah Desa Sukamaju' }
-];
+let daftarUsers = @json(
+    \App\Models\User::select(
+        'id', 'name', 'email', 'role', 'kelompok_tani'
+    )->get()
+).map(u => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    poktan: u.kelompok_tani ?? ''
+}));
 
 function labelPeran(role) {
   if (role === 'petani') return '<span class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Petani Mitra</span>';
