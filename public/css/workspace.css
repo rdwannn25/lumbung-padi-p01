@@ -103,7 +103,8 @@ button,input,textarea,select{font:inherit;color:inherit;background:none;padding:
 button,select,summary{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.6}
 :focus-visible{outline:3px solid #bb8636;outline-offset:3px}
-button:hover,a:hover{filter:brightness(1.09)}
+button:not(:disabled),a{transition:background-color .16s,color .16s,border-color .16s}
+@media(prefers-reduced-motion:reduce){button:not(:disabled),a{transition:none}}
 table{border-collapse:collapse;text-indent:0}
 
 .bg-background{background-color:rgb(var(--c-bg))}.text-background{color:rgb(var(--c-bg))}
@@ -160,7 +161,7 @@ table{border-collapse:collapse;text-indent:0}
 .border{border-width:1px}.border-t,.divide-y>*+*{border-top-width:1px}.border-t-4{border-top-width:3px}
 .border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.last\:border-0:last-child{border:0}
 .border-t-primary{border-top-color:rgb(var(--c-primary))}.border-t-secondary,.border-t-tertiary{border-top-color:rgb(var(--c-secondary))}.border-t-error{border-top-color:rgb(var(--c-error))}
-.rounded-sm,.rounded-DEFAULT{border-radius:6px}.rounded-full{border-radius:6px}.rounded-md,.rounded-lg,.rounded-xl{border-radius:9px}
+.rounded-sm,.rounded-DEFAULT{border-radius:6px}.rounded-full{border-radius:999px}.rounded-md,.rounded-lg,.rounded-xl{border-radius:9px}
 .shadow-xl{box-shadow:0 12px 60px #11271727}
 .text-left{text-align:left}.text-right{text-align:right}.text-center{text-align:center}.align-top{vertical-align:top}
 .uppercase{text-transform:uppercase}.tabular-nums,td,.font-mono{font-variant-numeric:tabular-nums}.font-mono{font-family:Consolas,monospace}
@@ -170,7 +171,7 @@ table{border-collapse:collapse;text-indent:0}
 .text-title-md{font-size:16px}.text-lg,.text-title-lg{font-size:18px}
 .text-headline-lg{font-size:clamp(22px,2.15vw,32px);letter-spacing:-.035em}.text-headline-sm{font-size:21px}
 .font-label,.font-semibold,.font-title,.font-headline{font-weight:600}.font-medium{font-weight:500}.font-bold{font-weight:700}
-.hover\:underline:hover{text-decoration:underline}.hover\:bg-surface-container:hover,.hover\:bg-surface-container-low:hover{background:rgb(var(--c-surface-low))}
+.hover\:underline:hover{text-decoration:underline}.hover\:bg-surface-container:hover{background:rgb(var(--c-surface-ctr))}.hover\:bg-surface-container-low:hover{background:rgb(var(--c-surface-low))}
 @media(min-width:640px){
 .sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-auto{align-self:auto}.sm\:w-64{width:16rem}
 .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -217,7 +218,7 @@ table{border-collapse:collapse;text-indent:0}
 .workspace table{font-size:14px}
 .workspace th,.workspace td{padding:14px 16px;vertical-align:middle}
 .workspace th{font:600 13px 'Segoe UI',Arial,sans-serif;white-space:nowrap}
-.workspace tr:hover td{background-color:rgb(var(--c-surface-low))}
+.workspace tbody tr:hover td{background-color:rgb(var(--c-surface-ctr))}
 .workspace .overflow-x-auto{max-width:100%}
 .workspace .fixed>div{max-height:92dvh;overflow:auto;margin:auto}
 .workspace .fixed:not(.hidden){display:flex}
@@ -272,3 +273,39 @@ body{background:white;color:black}
 }
 @media print{.workspace .fixed.print\:hidden{display:none!important}}
 
+/* Interaksi, penanda status dan batas bidang pada semua halaman internal */
+@media screen {
+  .workspace :focus-visible{outline:3px solid rgb(var(--c-primary));outline-offset:3px}
+  .workspace :is(input,select,textarea).border{border-color:rgb(var(--c-on-variant) / .72)}
+  .workspace :is(input,select,textarea){min-width:0}
+  .workspace :is(input,select,textarea):focus{border-color:rgb(var(--c-primary))}
+  .workspace .hover\:bg-primary-hover:enabled:hover,.workspace a.hover\:bg-primary-hover:hover{background:rgb(var(--c-primary-hover))}
+  .workspace .hover\:bg-secondary-hover:enabled:hover,.workspace a.hover\:bg-secondary-hover:hover{background:rgb(var(--c-secondary-hover))}
+  .hover\:bg-error-container:hover{background:rgb(var(--c-error-ctr));color:rgb(var(--c-on-error-ctr))}
+  .hover\:text-on-surface:hover{color:rgb(var(--c-on-surface))}
+  .hover\:opacity-90:hover{opacity:.9}
+  .border-on-surface{border-color:rgb(var(--c-on-surface))}
+  .border-primary{border-color:rgb(var(--c-primary))}
+  .border-secondary{border-color:rgb(var(--c-secondary))}
+  .border-outline-variant\/60{border-color:rgb(var(--c-outline) / .6)}
+  .border-error\/20{border-color:rgb(var(--c-error) / .2)}
+  .border-error\/30{border-color:rgb(var(--c-error) / .3)}
+  .border-error\/40{border-color:rgb(var(--c-error) / .4)}
+  .border-primary\/20{border-color:rgb(var(--c-primary) / .2)}
+  .border-primary\/30{border-color:rgb(var(--c-primary) / .3)}
+  .border-secondary\/40{border-color:rgb(var(--c-secondary) / .4)}
+  .workspace .rounded-full.font-label{display:inline-block;line-height:1.4}
+  .workspace .fixed>div{border:1px solid rgb(var(--c-outline))}
+  #side{color-scheme:dark;scrollbar-color:#769b85 #193e31;scrollbar-width:thin}
+  #side :focus-visible,.mobile-head :focus-visible{outline-color:#f0e4c5}
+  .workspace>header{flex-wrap:wrap}
+  .workspace>header>div{min-width:0;max-width:100%}
+}
+@media print {
+  html,body{color-scheme:light}
+  .workspace,.workspace *{color:#162c23!important;background:transparent!important;box-shadow:none!important;border-color:#b2bdb6!important}
+  .workspace .fixed,.workspace .fixed>div{position:static;overflow:visible;max-height:none;padding:0}
+  .workspace tr{break-inside:avoid}
+  .workspace .plot .bg-primary{background:#193e31!important}
+  .workspace .plot .bg-secondary{background:#805419!important}
+}
