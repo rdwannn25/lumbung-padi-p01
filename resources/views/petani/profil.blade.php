@@ -6,75 +6,72 @@
 @section('content')
 
 <style>
-    body, main, .main-content, .content {
-        background-color: #0a5c44 !important;
-    }
-
     .profile-container {
-        max-width: 900px !important;
-        margin: 20px auto !important;
-        background: transparent !important;
-        padding: 20px !important;
-        color: white !important;
-    }
-
-    .profile-container h1,
-    .profile-container h2,
-    .profile-container h3,
-    .profile-container p {
-        color: white !important;
+        max-width: 900px;
+        margin: 20px auto;
+        color: white;
     }
 
     .profile-header {
-        background: transparent !important;
-        color: white !important;
-        padding: 0 !important;
-        border-radius: 0 !important;
+        background: transparent;
+        color: white;
+        padding: 20px 0;
     }
 
     .profile-card {
-        background: transparent !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
+        background: transparent;
+        padding: 20px 0;
+        box-shadow: none;
     }
 
     .profile-info {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 20px !important;
-        margin-top: 25px !important;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-top: 25px;
     }
 
     .info-box {
-        background: transparent !important;
-        padding: 0 !important;
-        border: none !important;
+        background: transparent;
+        padding: 10px 0;
+        border: none;
+        border-radius: 0;
     }
 
     .info-box small {
-        color: #bbf7d0 !important;
-        display: block !important;
-        margin-bottom: 8px !important;
+        color: #d1fae5;
+        display: block;
+        margin-bottom: 8px;
     }
 
     .info-box strong {
-        color: white !important;
-        font-size: 15px !important;
+        color: white;
+        font-size: 16px;
     }
 
     .profile-avatar {
-        width: 75px !important;
-        height: 75px !important;
-        background: white !important;
-        color: #064e3b !important;
-        border-radius: 50% !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        font-size: 30px !important;
-        font-weight: bold !important;
-        margin-bottom: 15px !important;
+        width: 75px;
+        height: 75px;
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .profile-card p {
+        color: #d1fae5 !important;
+    }
+
+    @media(max-width: 600px) {
+        .profile-info {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 <div class="profile-container">
