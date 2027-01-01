@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LaporanDesaController;
 use App\Http\Controllers\UserController;
 use App\Models\JenisBeras;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -342,6 +343,16 @@ Route::middleware('auth')->group(function () {
 
             return view('admin.pengguna');
         })->name('admin.users.index');
+        // DAFTAR PETANI
+Route::get('/petani', function () {
+    abort_unless(auth()->user()->role === 'admin_desa', 403);
+
+    $petani = User::where('role', 'petani')
+        ->orderBy('name')
+        ->get();
+
+    return view('admin.petani', compact('petani'));
+})->name('admin.petani.index');
 
         Route::post('/pengguna', [UserController::class, 'store'])
             ->name('admin.users.store');
