@@ -6,28 +6,23 @@
 @section('content')
 
 <style>
-        body, main, .main-content, .content {
-        background-color: #0a5c44 !important;
-    }
     .profile-container {
         max-width: 900px;
         margin: 20px auto;
-        background: #064e3b;
-        padding: 40px;
-        border-radius: 15px;
-        color: white;
     }
 
     .profile-header {
-        background: transparent;
+        background: linear-gradient(135deg, #166534, #22c55e);
         color: white;
-        padding: 0;
+        padding: 30px;
+        border-radius: 15px 15px 0 0;
     }
 
     .profile-card {
-        background: transparent;
-        padding: 0;
-        box-shadow: none;
+        background: white;
+        padding: 30px;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
     }
 
     .profile-info {
@@ -38,19 +33,20 @@
     }
 
     .info-box {
-        background: transparent;
-        padding: 0;
-        border: none;
+        background: #1a5207;
+        padding: 18px;
+        border-radius: 10px;
+        border-left: 4px solid #16a34a;
     }
 
     .info-box small {
-        color: #bbf7d0;
+        color: #64748b;
         display: block;
         margin-bottom: 8px;
     }
 
     .info-box strong {
-        color: white;
+        color: #1e293b;
         font-size: 15px;
     }
 
@@ -58,7 +54,7 @@
         width: 75px;
         height: 75px;
         background: white;
-        color: #064e3b;
+        color: #085c27;
         border-radius: 50%;
         display: flex;
         align-items: center;
