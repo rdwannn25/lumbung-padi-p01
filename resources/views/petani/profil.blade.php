@@ -9,11 +9,16 @@
     .profile-container {
         max-width: 900px;
         margin: 20px auto;
+        background: #064e3b;
+        padding: 40px;
+        border-radius: 15px;
+        color: white;
     }
 
     .profile-header {
-        color: #1e293b;
-        padding: 10px 0 20px 0;
+        background: transparent;
+        color: white;
+        padding: 0;
     }
 
     .profile-card {
@@ -36,21 +41,21 @@
     }
 
     .info-box small {
-        color: #64748b;
+        color: #bbf7d0;
         display: block;
         margin-bottom: 8px;
     }
 
     .info-box strong {
-        color: #1e293b;
+        color: white;
         font-size: 15px;
     }
 
     .profile-avatar {
         width: 75px;
         height: 75px;
-        background: #166534;
-        color: white;
+        background: white;
+        color: #064e3b;
         border-radius: 50%;
         display: flex;
         align-items: center;
