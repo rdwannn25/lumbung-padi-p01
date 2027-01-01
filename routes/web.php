@@ -263,26 +263,37 @@ Route::middleware('auth')->group(function () {
     // Laporan Resmi Ketahanan Pangan Desa (dibatasi ke pengurus & admin di controller)
     Route::get('/laporan/desa', [LaporanDesaController::class, 'index'])->name('laporan.desa');
 
-    // 2. HALAMAN KHUSUS MENU PETANI
-    Route::prefix('petani')->group(function () {
-        Route::get('/setor-gabah', function () {
-            abort_unless(auth()->user()->role === 'petani', 403);
+   // HALAMAN KHUSUS MENU PETANI
+Route::prefix('petani')->group(function () {
 
-            return view('petani.setor_gabah');
-        })->name('petani.setor.index');
+    // PROFIL SAYA
+    Route::get('/profil', function () {
+        abort_unless(auth()->user()->role === 'petani', 403);
 
-        Route::get('/penarikan-beras', function () {
-            abort_unless(auth()->user()->role === 'petani', 403);
+        $petani = auth()->user();
 
-            return view('petani.penarikan_beras');
-        })->name('petani.penarikan.index');
+        return view('petani.profil', compact('petani'));
+    })->name('petani.profil');
 
-        Route::get('/riwayat-simpanan', function () {
-            abort_unless(auth()->user()->role === 'petani', 403);
+    // SETOR GABAH
+    Route::get('/setor-gabah', function () {
+        abort_unless(auth()->user()->role === 'petani', 403);
+        return view('petani.setor_gabah');
+    })->name('petani.setor.index');
 
-            return view('petani.riwayat_simpanan');
-        })->name('petani.riwayat.index');
-    });
+    // PENARIKAN BERAS
+    Route::get('/penarikan-beras', function () {
+        abort_unless(auth()->user()->role === 'petani', 403);
+        return view('petani.penarikan_beras');
+    })->name('petani.penarikan.index');
+
+    // RIWAYAT SIMPANAN
+    Route::get('/riwayat-simpanan', function () {
+        abort_unless(auth()->user()->role === 'petani', 403);
+        return view('petani.riwayat_simpanan');
+    })->name('petani.riwayat.index');
+
+});
 
     // 3. HALAMAN KHUSUS MENU PENGURUS LUMBUNG (Petani Terdaftar, Jenis Beras, Transaksi Beras)
     Route::prefix('pengurus')->group(function () {
