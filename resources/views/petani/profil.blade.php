@@ -6,6 +6,10 @@
 @section('content')
 
 <style>
+    body, main, .main-content, .content {
+        background-color: #0a5c44 !important;
+    }
+
     .profile-container {
         max-width: 900px !important;
         margin: 20px auto !important;
