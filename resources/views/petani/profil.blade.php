@@ -10,21 +10,31 @@
         max-width: 900px;
         margin: 20px auto;
         padding: 20px;
+        color: #14532d;
+    }
+
+    .profile-header,
+    .profile-card,
+    .info-box {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
     }
 
     .profile-header {
-        color: #ffffff !important;
-        background: transparent !important;
-        padding: 10px 0 25px 0;
-        box-shadow: none !important;
+        color: #14532d;
+    }
+
+    .profile-header h2,
+    .profile-card h3,
+    .info-box strong {
+        color: #14532d;
     }
 
     .profile-card {
-        background: transparent !important;
-        padding: 0;
-        border: none !important;
-        box-shadow: none !important;
-        border-radius: 0;
+        margin-top: 30px;
     }
 
     .profile-info {
@@ -34,56 +44,23 @@
         margin-top: 25px;
     }
 
-    .info-box {
-        background: transparent !important;
-        padding: 15px 20px;
-        border: none;
-        border-left: 4px solid #16a34a;
-        border-radius: 8px;
-        box-shadow: none !important;
-    }
-
     .info-box small {
-        color: #a7b9b2 !important;
         display: block;
-        margin-bottom: 8px;
+        color: #475569;
+        margin-bottom: 5px;
     }
-
-    .info-box strong {
-        color: #ffffff !important;
-        font-size: 15px;
-    }
-
 
     .profile-avatar {
-        width: 75px;
-        height: 75px;
-        background: #16a34a;
-        color: white;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 30px;
+        background: transparent;
+        color: #14532d;
+        font-size: 32px;
         font-weight: bold;
         margin-bottom: 15px;
-    }
-
-    /* Judul informasi */
-    .profile-card h3,
-    .profile-card h4,
-    .profile-card h5,
-    .profile-card p {
-        color: #ffffff;
     }
 
     @media (max-width: 600px) {
         .profile-info {
             grid-template-columns: 1fr;
-        }
-
-        .profile-container {
-            padding: 15px;
         }
     }
 </style>
