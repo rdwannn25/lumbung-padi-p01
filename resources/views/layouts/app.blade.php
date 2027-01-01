@@ -41,6 +41,9 @@
         </a>
 
         @if($role === 'petani')
+        <a href="{{ route('petani.profil') }}">
+    <span>Profil Saya</span>
+</a>
         <a href="{{ route('admin.gudang.index') }}"
    aria-current="{{ request()->routeIs('admin.gudang.*') ? 'page' : 'false' }}">
     <span>Data Gudang</span>
