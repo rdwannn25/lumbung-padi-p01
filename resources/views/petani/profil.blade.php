@@ -6,16 +6,11 @@
 @section('content')
 
 <style>
-    body, main, .main-content, .content {
-        background-color: #0a5c44 !important;
-    }
-
     .profile-container {
         max-width: 900px !important;
         margin: 20px auto !important;
-        background: #064e3b !important;
-        padding: 40px !important;
-        border-radius: 15px !important;
+        background: transparent !important;
+        padding: 20px !important;
         color: white !important;
     }
 
@@ -30,12 +25,14 @@
         background: transparent !important;
         color: white !important;
         padding: 0 !important;
+        border-radius: 0 !important;
     }
 
     .profile-card {
         background: transparent !important;
         padding: 0 !important;
         box-shadow: none !important;
+        border-radius: 0 !important;
     }
 
     .profile-info {
