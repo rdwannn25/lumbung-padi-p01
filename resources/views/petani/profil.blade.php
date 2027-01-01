@@ -12,17 +12,14 @@
     }
 
     .profile-header {
-        background: linear-gradient(135deg, #166534, #22c55e);
-        color: dark green;
-        padding: 30px;
-        border-radius: 15px 15px 0 0;
+        color: #1e293b;
+        padding: 10px 0 20px 0;
     }
 
     .profile-card {
-        background: dark green ;
-        padding: 30px;
-        border-radius: 0 0 15px 15px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        background: transparent;
+        padding: 0;
+        box-shadow: none;
     }
 
     .profile-info {
@@ -33,10 +30,9 @@
     }
 
     .info-box {
-        background: #194e09;
-        padding: 18px;
-        border-radius: 10px;
-        border-left: 4px solid #16a34a;
+        background: transparent;
+        padding: 0;
+        border: none;
     }
 
     .info-box small {
@@ -53,8 +49,8 @@
     .profile-avatar {
         width: 75px;
         height: 75px;
-        background: white;
-        color: #085c27;
+        background: #166534;
+        color: white;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -70,7 +66,6 @@
         }
     }
 </style>
-
 <div class="profile-container">
 
     <div class="profile-header">
