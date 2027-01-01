@@ -9,20 +9,22 @@
     .profile-container {
         max-width: 900px;
         margin: 20px auto;
+        padding: 20px;
     }
 
     .profile-header {
-        background: linear-gradient(135deg, #166534, #22c55e);
-        color: white;
-        padding: 30px;
-        border-radius: 15px 15px 0 0;
+        color: #ffffff !important;
+        background: transparent !important;
+        padding: 10px 0 25px 0;
+        box-shadow: none !important;
     }
 
     .profile-card {
-        background: white;
-        padding: 30px;
-        border-radius: 0 0 15px 15px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        background: transparent !important;
+        padding: 0;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0;
     }
 
     .profile-info {
@@ -33,28 +35,31 @@
     }
 
     .info-box {
-        background: #f8fafc;
-        padding: 18px;
-        border-radius: 10px;
+        background: transparent !important;
+        padding: 15px 20px;
+        border: none;
         border-left: 4px solid #16a34a;
+        border-radius: 8px;
+        box-shadow: none !important;
     }
 
     .info-box small {
-        color: #64748b;
+        color: #a7b9b2 !important;
         display: block;
         margin-bottom: 8px;
     }
 
     .info-box strong {
-        color: #1e293b;
+        color: #ffffff !important;
         font-size: 15px;
     }
+
 
     .profile-avatar {
         width: 75px;
         height: 75px;
-        background: white;
-        color: #15803d;
+        background: #16a34a;
+        color: white;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -64,9 +69,21 @@
         margin-bottom: 15px;
     }
 
-    @media(max-width: 600px) {
+    /* Judul informasi */
+    .profile-card h3,
+    .profile-card h4,
+    .profile-card h5,
+    .profile-card p {
+        color: #ffffff;
+    }
+
+    @media (max-width: 600px) {
         .profile-info {
             grid-template-columns: 1fr;
+        }
+
+        .profile-container {
+            padding: 15px;
         }
     }
 </style>
