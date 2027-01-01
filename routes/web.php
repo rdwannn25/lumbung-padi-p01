@@ -292,7 +292,15 @@ Route::middleware('auth')->group(function () {
             return view('petani.riwayat_simpanan');
         })->name('petani.riwayat.index');
 
-    });
+   // PROFIL BIODATA PETANI
+Route::get('/profil', function () {
+    abort_unless(auth()->user()->role === 'petani', 403);
+
+    $petani = auth()->user()->load('gudang');
+
+    return view('petani.profil', compact('petani'));
+})->name('petani.profil');
+ });
 
     // 3. HALAMAN KHUSUS MENU PENGURUS LUMBUNG (Petani Terdaftar, Jenis Beras, Transaksi Beras)
     Route::prefix('pengurus')->group(function () {
