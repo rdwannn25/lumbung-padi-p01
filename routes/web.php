@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LaporanDesaController;
+use App\Http\Controllers\PetaniBiodataController;
 use App\Http\Controllers\UserController;
 use App\Models\JenisBeras;
 use App\Models\User;
@@ -263,37 +264,35 @@ Route::middleware('auth')->group(function () {
     // Laporan Resmi Ketahanan Pangan Desa (dibatasi ke pengurus & admin di controller)
     Route::get('/laporan/desa', [LaporanDesaController::class, 'index'])->name('laporan.desa');
 
-   // HALAMAN KHUSUS MENU PETANI
-Route::prefix('petani')->group(function () {
+    // HALAMAN KHUSUS MENU PETANI
+    Route::prefix('petani')->group(function () {
 
-    // PROFIL SAYA
-    Route::get('/profil', function () {
-        abort_unless(auth()->user()->role === 'petani', 403);
+        // BIODATA PETANI (menggunakan halaman profil yang sudah ada, tanpa halaman baru)
+        Route::get('/profil', [PetaniBiodataController::class, 'showProfil'])->name('petani.profil');
+        Route::put('/profil', [PetaniBiodataController::class, 'updateProfil'])->name('petani.profil.update');
 
-        $petani = auth()->user();
+        // SETOR GABAH
+        Route::get('/setor-gabah', function () {
+            abort_unless(auth()->user()->role === 'petani', 403);
 
-        return view('petani.profil', compact('petani'));
-    })->name('petani.profil');
+            return view('petani.setor_gabah');
+        })->name('petani.setor.index');
 
-    // SETOR GABAH
-    Route::get('/setor-gabah', function () {
-        abort_unless(auth()->user()->role === 'petani', 403);
-        return view('petani.setor_gabah');
-    })->name('petani.setor.index');
+        // PENARIKAN BERAS
+        Route::get('/penarikan-beras', function () {
+            abort_unless(auth()->user()->role === 'petani', 403);
 
-    // PENARIKAN BERAS
-    Route::get('/penarikan-beras', function () {
-        abort_unless(auth()->user()->role === 'petani', 403);
-        return view('petani.penarikan_beras');
-    })->name('petani.penarikan.index');
+            return view('petani.penarikan_beras');
+        })->name('petani.penarikan.index');
 
-    // RIWAYAT SIMPANAN
-    Route::get('/riwayat-simpanan', function () {
-        abort_unless(auth()->user()->role === 'petani', 403);
-        return view('petani.riwayat_simpanan');
-    })->name('petani.riwayat.index');
+        // RIWAYAT SIMPANAN
+        Route::get('/riwayat-simpanan', function () {
+            abort_unless(auth()->user()->role === 'petani', 403);
 
-});
+            return view('petani.riwayat_simpanan');
+        })->name('petani.riwayat.index');
+
+    });
 
     // 3. HALAMAN KHUSUS MENU PENGURUS LUMBUNG (Petani Terdaftar, Jenis Beras, Transaksi Beras)
     Route::prefix('pengurus')->group(function () {
@@ -352,18 +351,15 @@ Route::prefix('petani')->group(function () {
         Route::get('/pengguna', function () {
             abort_unless(auth()->user()->role === 'admin_desa', 403);
 
-            return view('admin.pengguna');
+            $users = User::query()
+                ->orderBy('name')
+                ->get(['id', 'name', 'email', 'role', 'kelompok_tani']);
+
+            return view('admin.pengguna', ['users' => $users]);
         })->name('admin.users.index');
-        // DAFTAR PETANI
-Route::get('/petani', function () {
-    abort_unless(auth()->user()->role === 'admin_desa', 403);
-
-    $petani = User::where('role', 'petani')
-        ->orderBy('name')
-        ->get();
-
-    return view('admin.petani', compact('petani'));
-})->name('admin.petani.index');
+        // DAFTAR PETANI TERDAFTAR (Biodata lengkap & penempatan lumbung)
+        Route::get('/petani', [PetaniBiodataController::class, 'adminIndex'])->name('admin.petani.index');
+        Route::put('/petani/{user}', [PetaniBiodataController::class, 'adminUpdate'])->name('admin.petani.update');
 
         Route::post('/pengguna', [UserController::class, 'store'])
             ->name('admin.users.store');

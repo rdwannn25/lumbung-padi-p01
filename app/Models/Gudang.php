@@ -37,4 +37,9 @@ class Gudang extends Model
     {
         return $this->hasMany(GrainDeposit::class, 'warehouse_id');
     }
+
+    public function petanis(): HasMany
+    {
+        return $this->hasMany(User::class, 'gudang_id')->where('role', 'petani');
+    }
 }

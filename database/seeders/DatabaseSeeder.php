@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        Gudang::updateOrCreate(
+        $gdg02 = Gudang::updateOrCreate(
             ['kode_gudang' => 'GDG-02'],
             [
                 'nama_gudang' => 'Lumbung Desa Mawar (Timur)',
@@ -114,6 +114,14 @@ class DatabaseSeeder extends Seeder
         $pengurus = User::where('email', 'pengurus@lumbung.desa.id')->first();
 
         if ($petani) {
+            $petani->update([
+                'kode_petani' => 'PTN-001',
+                'gudang_id' => $gdg01->id,
+                'no_hp' => '081220458811',
+                'alamat' => 'Blok Sawah Krajan RT 02 / RW 01',
+                'luas_lahan' => 0.85,
+                'status_petani' => 'Aktif',
+            ]);
             $initialDeposits = [
                 [
                     'deposit_code' => 'STR-20261208-0001',
@@ -203,24 +211,48 @@ class DatabaseSeeder extends Seeder
                 'email' => 'siti.rahma@lumbung.desa.id',
                 'kelompok_tani' => 'Poktan Sri Rejeki',
                 'dusun' => 'Dusun Sawah Indah RT 03',
+                'kode_petani' => 'PTN-002',
+                'gudang_id' => $gdg01->id,
+                'no_hp' => '085794112233',
+                'alamat' => 'Blok Sawah Indah Blok B RT 03',
+                'luas_lahan' => 1.20,
+                'status_petani' => 'Aktif',
             ],
             [
                 'name' => 'Agus Pratama',
                 'email' => 'agus.pratama@lumbung.desa.id',
                 'kelompok_tani' => 'Poktan Karya Tani',
                 'dusun' => 'Dusun Mekar Sari RT 01',
+                'kode_petani' => 'PTN-003',
+                'gudang_id' => $gdg02->id,
+                'no_hp' => '082117890045',
+                'alamat' => 'Blok Mekar Sari Selatan RT 01',
+                'luas_lahan' => 0.65,
+                'status_petani' => 'Aktif',
             ],
             [
                 'name' => 'Rina Wati',
                 'email' => 'rina.wati@lumbung.desa.id',
                 'kelompok_tani' => 'Poktan Subur Makmur',
                 'dusun' => 'Dusun Krajan RT 05',
+                'kode_petani' => 'PTN-004',
+                'gudang_id' => $gdg02->id,
+                'no_hp' => '081345678901',
+                'alamat' => 'Blok Timur Sawah Krajan RT 05',
+                'luas_lahan' => 0.90,
+                'status_petani' => 'Aktif',
             ],
             [
                 'name' => 'Hendra Kusuma',
                 'email' => 'hendra.kusuma@lumbung.desa.id',
                 'kelompok_tani' => 'Poktan Tani Makmur',
                 'dusun' => 'Dusun Krajan RT 04',
+                'kode_petani' => 'PTN-005',
+                'gudang_id' => $gdg01->id,
+                'no_hp' => '081987654321',
+                'alamat' => 'Blok Barat Krajan RT 04',
+                'luas_lahan' => 0.50,
+                'status_petani' => 'Aktif',
             ],
         ];
 
@@ -234,6 +266,12 @@ class DatabaseSeeder extends Seeder
                     'role' => 'petani',
                     'kelompok_tani' => $ef['kelompok_tani'],
                     'dusun' => $ef['dusun'],
+                    'kode_petani' => $ef['kode_petani'],
+                    'gudang_id' => $ef['gudang_id'],
+                    'no_hp' => $ef['no_hp'],
+                    'alamat' => $ef['alamat'],
+                    'luas_lahan' => $ef['luas_lahan'],
+                    'status_petani' => $ef['status_petani'],
                     'api_token' => Str::random(60),
                 ]
             );

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -17,10 +18,31 @@ class User extends Authenticatable
         'role',
         'kelompok_tani',
         'dusun',
+        'kode_petani',
+        'gudang_id',
+        'no_hp',
+        'alamat',
+        'luas_lahan',
+        'status_petani',
         'api_token',
     ];
 
     protected $hidden = ['password', 'remember_token', 'api_token'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'luas_lahan' => 'float',
+        ];
+    }
+
+    public function gudang(): BelongsTo
+    {
+        return $this->belongsTo(Gudang::class, 'gudang_id');
+    }
 
     public function grainDeposits(): HasMany
     {

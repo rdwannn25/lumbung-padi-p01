@@ -41,9 +41,9 @@
         </a>
 
         @if($role === 'petani')
-        <a href="{{ route('petani.profil') }}">
-    <span>Profil Saya</span>
-</a>
+        <a href="{{ route('petani.profil') }}" aria-current="{{ request()->routeIs('petani.profil*') ? 'page' : 'false' }}">
+          <span>Biodata Petani</span>
+        </a>
         <a href="{{ route('admin.gudang.index') }}"
    aria-current="{{ request()->routeIs('admin.gudang.*') ? 'page' : 'false' }}">
     <span>Data Gudang</span>
@@ -89,6 +89,10 @@
           <a href="{{ route('admin.distribusi.index') }}" aria-current="{{ request()->routeIs('admin.distribusi.*') ? 'page' : 'false' }}">
             
             <span>Distribusi Warga</span>
+          </a>
+          <a href="{{ route('admin.petani.index') }}" aria-current="{{ request()->routeIs('admin.petani.*') ? 'page' : 'false' }}">
+            
+            <span>Petani Terdaftar</span>
           </a>
           <a href="{{ route('admin.users.index') }}" aria-current="{{ request()->routeIs('admin.users.*') ? 'page' : 'false' }}">
             
