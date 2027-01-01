@@ -9,52 +9,52 @@
     .profile-container {
         max-width: 900px;
         margin: 20px auto;
+        color: white;
     }
 
     .profile-header {
-        background: linear-gradient(135deg, #166534, #22c55e);
+        background: transparent;
         color: white;
-        padding: 30px;
-        border-radius: 15px 15px 0 0;
+        padding: 20px 0;
     }
 
     .profile-card {
-        background: white;
-        padding: 30px;
-        border-radius: 0 0 15px 15px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        background: transparent;
+        padding: 20px 0;
+        box-shadow: none;
     }
 
     .profile-info {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 20px;
+        gap: 25px;
         margin-top: 25px;
     }
 
     .info-box {
-        background: #f8fafc;
-        padding: 18px;
-        border-radius: 10px;
-        border-left: 4px solid #16a34a;
+        background: transparent;
+        padding: 10px 0;
+        border: none;
+        border-radius: 0;
     }
 
     .info-box small {
-        color: #64748b;
+        color: #d1fae5;
         display: block;
         margin-bottom: 8px;
     }
 
     .info-box strong {
-        color: #1e293b;
-        font-size: 15px;
+        color: white;
+        font-size: 16px;
     }
 
     .profile-avatar {
         width: 75px;
         height: 75px;
-        background: white;
-        color: #15803d;
+        background: transparent;
+        color: white;
+        border: 2px solid white;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -64,12 +64,17 @@
         margin-bottom: 15px;
     }
 
+    .profile-card p {
+        color: #d1fae5 !important;
+    }
+
     @media(max-width: 600px) {
         .profile-info {
             grid-template-columns: 1fr;
         }
     }
 </style>
+    
 
 <div class="profile-container">
 
