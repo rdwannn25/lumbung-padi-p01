@@ -204,14 +204,14 @@ class UnifiedLumbungSyncTest extends TestCase
 
     public function test_two_way_farmer_withdrawal_request_and_receipt_endpoints(): void
     {
-        $gdg02 = Gudang::where('kode_gudang', 'GDG-02')->firstOrFail();
+        $gdg01 = Gudang::where('kode_gudang', 'GDG-01')->firstOrFail();
         $variety = JenisBeras::where('kode_jenis', 'BRS-01')->firstOrFail();
 
         // Reject exceeding farmer balance (640 Kg)
         $this->withToken($this->petani->api_token)
             ->postJson('/api/penarikan-beras', [
                 'requested_kg' => 700,
-                'warehouse_id' => $gdg02->id,
+                'warehouse_id' => $gdg01->id,
                 'notes' => 'Melebihi saldo',
             ])
             ->assertStatus(422);
@@ -220,7 +220,7 @@ class UnifiedLumbungSyncTest extends TestCase
         $reqRes = $this->withToken($this->petani->api_token)
             ->postJson('/api/penarikan-beras', [
                 'requested_kg' => 30,
-                'warehouse_id' => $gdg02->id,
+                'warehouse_id' => $gdg01->id,
                 'notes' => 'Kebutuhan konsumsi keluarga',
             ])
             ->assertCreated()
@@ -235,11 +235,11 @@ class UnifiedLumbungSyncTest extends TestCase
             ->assertJsonPath('indikator.pending_withdrawals_count', 1)
             ->assertJsonPath('indikator.pending_queue_total', 1);
 
-        // Pengurus approves and hands over rice from GDG-02 (200 -> 170 Kg)
+        // Pengurus approves and hands over rice from GDG-01 (100 -> 70 Kg)
         $approveRes = $this->withToken($this->pengurus->api_token)
             ->postJson("/api/penarikan-beras/{$requestId}/proses", [
                 'action' => 'approve',
-                'warehouse_id' => $gdg02->id,
+                'warehouse_id' => $gdg01->id,
                 'jenis_beras_id' => $variety->id,
             ])
             ->assertOk()
@@ -309,16 +309,16 @@ class UnifiedLumbungSyncTest extends TestCase
             ])
             ->assertForbidden();
 
-        $this->withToken($this->admin->api_token)
-            ->postJson('/api/gudang', [
-                'kode_gudang' => 'GDG-99',
-                'nama_gudang' => 'Test',
-                'lokasi' => 'Desa',
-                'penanggung_jawab' => 'Admin',
-                'batas_minimum' => 50,
-                'stok_awal' => 100,
-            ])
-            ->assertForbidden();
+        $payload = [
+            'kode_gudang' => 'GDG-99',
+            'nama_gudang' => 'Test',
+            'lokasi' => 'Desa',
+            'penanggung_jawab' => 'Admin',
+            'batas_minimum' => 50,
+            'stok_awal' => 100,
+        ];
+        $this->withToken($this->pengurus->api_token)->postJson('/api/gudang', $payload)->assertForbidden();
+        $this->withToken($this->admin->api_token)->postJson('/api/gudang', $payload)->assertCreated();
 
         $dusun = DusunDistribution::firstOrFail();
         $this->withToken($this->admin->api_token)

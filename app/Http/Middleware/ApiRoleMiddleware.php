@@ -42,6 +42,6 @@ class ApiRoleMiddleware
             ], 403);
         }
 
-        return $next($request);
+        return app(RestrictWarehouse::class)->handle($request, $next);
     }
 }

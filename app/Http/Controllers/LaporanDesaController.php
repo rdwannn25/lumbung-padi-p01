@@ -20,7 +20,7 @@ class LaporanDesaController extends Controller
 
         $rekap = $this->stateService->getRekapPayload($startDate, $endDate);
 
-        $pengurus = User::query()
+        $pengurus = $request->attributes->has('lumbung') ? $request->user() : User::query()
             ->whereIn('role', ['pengurus_lumbung', 'petugas'])
             ->orderBy('id')
             ->first();

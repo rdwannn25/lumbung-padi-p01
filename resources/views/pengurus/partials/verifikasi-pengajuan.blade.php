@@ -633,7 +633,7 @@ async function bukaModalSetoran(id) {
     document.getElementById('modal-setoran-info').textContent =
         `${kode} • ${namaPetani} • ${varietas} (Perkiraan ${formatKg(perkiraan)} Kg, rendemen acuan ${(activeSetoranYieldRate * 100).toFixed(1)}%)`;
 
-    renderSelectOptions('setoran-gudang-id', daftarGudangCache, '-- Pilih Gudang Tujuan --', item.warehouse_id ?? '', labelGudang);
+    renderSelectOptions('setoran-gudang-id', daftarGudangCache, '-- Pilih Gudang Tujuan --', item.warehouse_id ?? daftarGudangCache[0]?.id ?? '', labelGudang);
     document.getElementById('setoran-gabah-aktual').value = perkiraan;
     document.getElementById('setoran-hasil-beras').value = (perkiraan * activeSetoranYieldRate).toFixed(2);
     document.getElementById('setoran-tanggal-proses').value = new Date().toISOString().slice(0, 10);
@@ -667,7 +667,7 @@ async function bukaModalPenarikan(id, defaultAction = 'approve') {
     document.getElementById('modal-penarikan-info').textContent =
         `${kode} • ${namaPetani} • Diminta ${formatKg(jumlah)} Kg` + (item.notes ? ` • Catatan: ${item.notes}` : '');
 
-    renderSelectOptions('penarikan-gudang-id', daftarGudangCache, '-- Pilih Gudang Sumber --', item.warehouse_id ?? '', labelGudang);
+    renderSelectOptions('penarikan-gudang-id', daftarGudangCache, '-- Pilih Gudang Sumber --', item.warehouse_id ?? daftarGudangCache[0]?.id ?? '', labelGudang);
     renderSelectOptions('penarikan-jenis-beras-id', daftarVarietasCache, '-- Pilih Jenis Beras --', item.jenis_beras_id ?? '', labelVarietas);
     document.getElementById('penarikan-catatan').value = '';
 

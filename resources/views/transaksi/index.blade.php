@@ -26,7 +26,7 @@
       @elseif($isAdminAudit)
         Periksa penerimaan dan penyaluran beras di setiap gudang.
       @else
-        Catat penerimaan dan penyaluran beras per gudang.
+        Catat penerimaan dan penyaluran beras di {{ auth()->user()->gudang->nama_gudang }}.
       @endif
     </p>
   </div>
@@ -207,7 +207,7 @@
         <label class="lg:col-span-3 flex flex-col gap-1">
           <span class="font-label text-label-sm text-on-surface-variant">Gudang</span>
           <select id="filter_gudang_id" class="w-full px-3 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-sm">
-            <option value="">Semua Gudang</option>
+            <option value="">{{ $canManage ? 'Lumbung saya' : 'Semua Gudang' }}</option>
           </select>
         </label>
 
@@ -357,6 +357,18 @@ function showFieldErrors(errors) {
 
 function renderDropdownGudang() {
   const filterSel = document.getElementById('filter_gudang_id');
+  if (@json($canManage)) {
+    const warehouse = daftarGudang[0];
+    for (const select of [filterSel, document.getElementById('trx_gudang_id')]) {
+      if (!select) continue;
+      select.replaceChildren(warehouse
+        ? new Option(warehouse.kode_gudang + ' · ' + warehouse.nama_gudang, warehouse.id, true, true)
+        : new Option('Lumbung tidak tersedia', ''));
+      select.disabled = true;
+    }
+    updateGudangHint();
+    return;
+  }
   if (filterSel) {
     const current = filterSel.value;
     filterSel.innerHTML = ['<option value="">Semua Gudang</option>']

@@ -41,6 +41,15 @@
         <span class="font-label text-label-md text-on-surface">Kelompok Tani / Unit Kerja</span>
         <input type="text" id="user_poktan" placeholder="Poktan Sri Rejeki" class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md">
       </label>
+      <label id="assignment-field" class="flex flex-col gap-1" hidden>
+        <span class="font-label text-label-md">Lumbung yang dikelola</span>
+        <select id="assignment" class="w-full border rounded-DEFAULT px-3 py-2 text-body-md">
+          <option value="">Pilih satu lumbung</option>
+          @foreach($warehouses as $warehouse)
+            <option value="{{ $warehouse->id }}">{{ $warehouse->kode_gudang }} · {{ $warehouse->nama_gudang }}</option>
+          @endforeach
+        </select>
+      </label>
       <button type="submit" id="btn-submit-user" class="w-full px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
         Simpan Pengguna
       </button>
@@ -77,11 +86,23 @@ const CSRF_TOKEN = @json(csrf_token());
 const STORE_URL = @json(route('admin.users.store'));
 const BASE_USER_URL = @json(url('/admin/pengguna'));
 
+const assignment = document.getElementById('assignment');
+const userRole = document.getElementById('user_role');
+const warehouseNames = new Map(Array.from(assignment.options).filter(o => o.value).map(o => [o.value, o.textContent]));
+function showAssignment() {
+  const manager = userRole.value === 'pengurus_lumbung';
+  document.getElementById('assignment-field').hidden = !manager;
+  assignment.required = manager;
+  assignment.disabled = !manager;
+}
+userRole.addEventListener('change', showAssignment);
+showAssignment();
+
 let daftarUsers = @json($users).map(u => ({
   id: u.id,
   name: u.name,
   email: u.email,
-  role: u.role,
+  role: u.role, gudang_id: u.gudang_id,
   poktan: u.kelompok_tani ?? ''
 }));
 
@@ -144,7 +165,9 @@ function renderUsers() {
           <div class="font-body text-body-md font-medium text-on-surface">${esc(u.name)}</div>
           <div class="font-mono text-body-sm text-on-surface-variant">${esc(u.email)}</div>
         </td>
-        <td class="px-4 py-3.5">${labelPeran(u.role)}</td>
+        <td class="px-4 py-3.5">${labelPeran(u.role)}
+          ${['pengurus_lumbung','petugas'].includes(u.role) ? '<div class="text-body-sm mt-1">' + esc(warehouseNames.get(String(u.gudang_id)) || 'Belum ditugaskan') + '</div>' : ''}
+        </td>
         <td class="px-4 py-3.5 font-body text-body-md text-on-surface-variant">${esc(u.poktan || '-')}</td>
         <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1.5">
           <button type="button" onclick="editUser(${Number(u.id)})" class="px-2.5 py-1 rounded-DEFAULT border border-outline-variant hover:bg-surface-container font-label text-label-sm text-primary">Edit</button>
@@ -164,6 +187,7 @@ document.getElementById('form-user').addEventListener('submit', async function (
   data.append('_token', CSRF_TOKEN);
   data.append('name', document.getElementById('user_name').value.trim());
   data.append('email', document.getElementById('user_email').value.trim());
+  if (!assignment.disabled) data.append('gudang_id', assignment.value);
   data.append('role', document.getElementById('user_role').value);
   data.append('poktan', document.getElementById('user_poktan').value.trim());
   if (id) data.append('_method', 'PUT');
@@ -188,7 +212,7 @@ document.getElementById('form-user').addEventListener('submit', async function (
         id: saved.id,
         name: saved.name,
         email: saved.email,
-        role: saved.role,
+        role: saved.role, gudang_id: saved.gudang_id,
         poktan: saved.kelompok_tani ?? ''
       };
       const idx = daftarUsers.findIndex(x => Number(x.id) === Number(saved.id));
@@ -214,6 +238,8 @@ function editUser(id) {
   document.getElementById('user_name').value = u.name;
   document.getElementById('user_email').value = u.email;
   document.getElementById('user_role').value = u.role === 'petugas' ? 'pengurus_lumbung' : u.role;
+  assignment.value = u.gudang_id ?? '';
+  showAssignment();
   document.getElementById('user_poktan').value = u.poktan;
   document.getElementById('user-form-title').textContent = 'Ubah Data Pengguna';
   document.getElementById('btn-submit-user').textContent = 'Simpan Perubahan';
@@ -255,6 +281,7 @@ async function hapusUser(id) {
 
 function resetFormUser() {
   document.getElementById('form-user').reset();
+  showAssignment();
   document.getElementById('user_id').value = '';
   document.getElementById('user-form-title').textContent = 'Tambah Akun Baru';
   document.getElementById('btn-submit-user').textContent = 'Simpan Pengguna';

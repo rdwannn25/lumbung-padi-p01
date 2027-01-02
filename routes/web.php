@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LaporanDesaController;
 use App\Http\Controllers\PetaniBiodataController;
 use App\Http\Controllers\UserController;
+use App\Models\Gudang;
 use App\Models\JenisBeras;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -292,15 +293,7 @@ Route::middleware('auth')->group(function () {
             return view('petani.riwayat_simpanan');
         })->name('petani.riwayat.index');
 
-   // PROFIL BIODATA PETANI
-Route::get('/profil', function () {
-    abort_unless(auth()->user()->role === 'petani', 403);
-
-    $petani = auth()->user()->load('gudang');
-
-    return view('petani.profil', compact('petani'));
-})->name('petani.profil');
- });
+    });
 
     // 3. HALAMAN KHUSUS MENU PENGURUS LUMBUNG (Petani Terdaftar, Jenis Beras, Transaksi Beras)
     Route::prefix('pengurus')->group(function () {
@@ -361,9 +354,12 @@ Route::get('/profil', function () {
 
             $users = User::query()
                 ->orderBy('name')
-                ->get(['id', 'name', 'email', 'role', 'kelompok_tani']);
+                ->get(['id', 'name', 'email', 'role', 'kelompok_tani', 'gudang_id']);
 
-            return view('admin.pengguna', ['users' => $users]);
+            return view('admin.pengguna', [
+                'users' => $users,
+                'warehouses' => Gudang::orderBy('kode_gudang')->get(['id', 'kode_gudang', 'nama_gudang']),
+            ]);
         })->name('admin.users.index');
         // DAFTAR PETANI TERDAFTAR (Biodata lengkap & penempatan lumbung)
         Route::get('/petani', [PetaniBiodataController::class, 'adminIndex'])->name('admin.petani.index');

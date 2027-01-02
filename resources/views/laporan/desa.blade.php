@@ -104,7 +104,11 @@
             PEMERINTAH DESA SUKAMAJU
           </h1>
           <p class="text-sm font-bold text-slate-700">
-            LAPORAN KETAHANAN PANGAN &amp; AUDIT LUMBUNG (e-LEUIT)
+            @if(request()->attributes->has('lumbung'))
+              LAPORAN LUMBUNG · {{ request()->attributes->get('lumbung')->nama_gudang }}
+            @else
+              LAPORAN KETAHANAN PANGAN &amp; AUDIT LUMBUNG (e-LEUIT)
+            @endif
           </p>
           <p class="text-xs text-slate-500 mt-0.5">Jl. Raya Balai Desa No. 14, Kec. Sukamaju • Telp. (0274) 558-219</p>
         </div>

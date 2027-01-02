@@ -24,7 +24,7 @@
         Petani Terdaftar
     </h1>
     <p class="text-on-surface-variant">
-        Informasi petani mitra lumbung desa.
+        Petani yang terdaftar di {{ auth()->user()->gudang->nama_gudang }}.
     </p>
 </header>
 

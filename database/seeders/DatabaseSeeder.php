@@ -113,6 +113,10 @@ class DatabaseSeeder extends Seeder
         $petani = User::where('email', 'petani@lumbung.desa.id')->first();
         $pengurus = User::where('email', 'pengurus@lumbung.desa.id')->first();
 
+        if ($pengurus && ! $pengurus->gudang_id && app()->environment('testing', 'local')) {
+            $pengurus->update(['gudang_id' => $gdg01->id]);
+        }
+
         if ($petani) {
             $petani->update([
                 'kode_petani' => 'PTN-001',

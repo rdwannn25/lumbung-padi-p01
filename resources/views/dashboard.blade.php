@@ -116,7 +116,7 @@
     <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
       <div class="flex flex-col gap-1">
         <h1 class="font-headline text-headline-md text-on-surface">
-          Kegiatan lumbung
+          {{ request()->attributes->get('lumbung')->nama_gudang }}
         </h1>
         <p class="font-body text-body-md text-on-surface-variant">
           Periksa stok gudang dan transaksi selama periode yang dipilih.
@@ -172,8 +172,8 @@
 
     <section aria-label="Rekap Stok Per Gudang" class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <h2 class="font-headline text-title-lg text-on-surface">Stok per gudang</h2>
-        <a href="{{ route('pengurus.petani.index') }}" class="font-label text-label-md text-primary hover:underline">Kelola Petani Terdaftar →</a>
+        <h2 class="font-headline text-title-lg text-on-surface">Stok lumbung saya</h2>
+        <a href="{{ route('pengurus.petani.index') }}" class="font-label text-label-md text-primary hover:underline">Lihat petani lumbung →</a>
       </div>
 
       <div class="w-full overflow-x-auto bg-surface border border-outline-variant rounded-md">

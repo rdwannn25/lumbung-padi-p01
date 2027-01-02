@@ -57,13 +57,16 @@ class JenisBerasTest extends TestCase
             ->assertJsonPath('success', true)->json('data.id');
         $url = self::API.'/'.$id;
         $this->getJson($url)->assertOk()->assertJsonPath('data.default_yield_rate', 0.6512);
+        $this->app['auth']->forgetGuards();
         $this->get('/')->assertOk()->assertSee('Sintanur')->assertSee('value="0.6512"', false);
         $edited = array_replace(self::INPUT, ['default_yield_rate' => 0.7, 'nama_jenis' => 'Sintanur Baru']);
         $this->putJson($url, $edited)->assertOk()->assertJsonPath('data.nama_jenis', 'Sintanur Baru');
         $this->assertDatabaseHas('jenis_beras', $edited);
+        $this->app['auth']->forgetGuards();
         $this->get('/')->assertSee('Sintanur Baru')->assertSee('value="0.7"', false);
         $this->deleteJson($url)->assertOk()->assertJsonPath('success', true);
         $this->assertDatabaseMissing('jenis_beras', ['id' => $id]);
+        $this->app['auth']->forgetGuards();
         $this->get('/')->assertDontSee('Sintanur');
         foreach (['GET', 'PUT', 'DELETE'] as $verb) {
             $this->json($verb, $url)->assertNotFound()->assertJsonPath('success', false)

@@ -274,7 +274,7 @@ class TransaksiBerasApiTest extends TestCase
             ->assertJsonPath('success', false);
     }
 
-    public function test_update_can_move_warehouse_and_rejects_negative_source_warehouse(): void
+    public function test_manager_cannot_move_transaction_and_cannot_make_stock_negative(): void
     {
         $gdg01 = Gudang::where('kode_gudang', 'GDG-01')->firstOrFail();
         $gdg02 = Gudang::where('kode_gudang', 'GDG-02')->firstOrFail();
@@ -292,41 +292,29 @@ class TransaksiBerasApiTest extends TestCase
             ->assertCreated()
             ->json('data.id');
 
-        // Pindahkan transaksi masuk tersebut ke GDG-02 -> GDG-01 kembali 100 Kg, GDG-02 naik 200 -> 320 Kg
         $this->withToken($this->pengurus->api_token)
-            ->putJson("/api/transaksi-beras/{$txId}", [
-                'gudang_id' => $gdg02->id,
-            ])
-            ->assertOk()
-            ->assertJsonPath('data.gudang_id', $gdg02->id);
+            ->putJson("/api/transaksi-beras/{$txId}", ['gudang_id' => $gdg02->id])
+            ->assertForbidden();
+        $this->assertDatabaseHas('gudangs', ['id' => $gdg01->id, 'stok_saat_ini' => 220]);
+        $this->assertDatabaseHas('gudangs', ['id' => $gdg02->id, 'stok_saat_ini' => 200]);
 
-        $this->assertEquals(100.0, (float) $gdg01->fresh()->stok_saat_ini);
-        $this->assertEquals(320.0, (float) $gdg02->fresh()->stok_saat_ini);
-
-        // Keluarkan 250 Kg dari GDG-02 (320 -> 70 Kg)
         $this->withToken($this->pengurus->api_token)
             ->postJson('/api/transaksi-beras', [
                 'tanggal_transaksi' => '2026-12-21',
-                'gudang_id' => $gdg02->id,
+                'gudang_id' => $gdg01->id,
                 'jenis_beras_id' => $ir64->id,
                 'jenis' => 'keluar',
                 'pihak_terkait' => 'Warga Dusun Timur',
-                'jumlah_kg' => 250,
+                'jumlah_kg' => 150,
             ])
             ->assertCreated();
 
-        $this->assertEquals(70.0, (float) $gdg02->fresh()->stok_saat_ini);
-
-        // Coba pindahkan masuk 120 Kg kembali dari GDG-02 ke GDG-01 -> GDG-02 akan jadi -50 Kg -> DITOLAK 422
         $this->withToken($this->pengurus->api_token)
-            ->putJson("/api/transaksi-beras/{$txId}", [
-                'gudang_id' => $gdg01->id,
-            ])
+            ->putJson("/api/transaksi-beras/{$txId}", ['jumlah_kg' => 20])
             ->assertStatus(422)
             ->assertJsonPath('success', false);
-
-        $this->assertEquals(100.0, (float) $gdg01->fresh()->stok_saat_ini);
-        $this->assertEquals(70.0, (float) $gdg02->fresh()->stok_saat_ini);
+        $this->assertDatabaseHas('gudangs', ['id' => $gdg01->id, 'stok_saat_ini' => 70]);
+        $this->assertDatabaseHas('gudangs', ['id' => $gdg02->id, 'stok_saat_ini' => 200]);
     }
 
     public function test_update_farmer_withdrawal_and_deposit_type_guard(): void
@@ -371,7 +359,7 @@ class TransaksiBerasApiTest extends TestCase
         $this->withToken($this->pengurus->api_token)
             ->postJson('/api/transaksi-beras', [
                 'tanggal_transaksi' => 'bukan-tanggal',
-                'gudang_id' => 99999,
+                'gudang_id' => null,
                 'jenis_beras_id' => 99999,
                 'jenis' => 'invalid',
                 'jumlah_kg' => 0,

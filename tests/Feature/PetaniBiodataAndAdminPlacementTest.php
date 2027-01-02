@@ -211,6 +211,7 @@ class PetaniBiodataAndAdminPlacementTest extends TestCase
                 'name' => 'Dedi Kurniawan Edit',
                 'email' => 'dedi@lumbung.desa.id',
                 'role' => 'pengurus_lumbung',
+                'gudang_id' => Gudang::where('kode_gudang', 'GDG-01')->firstOrFail()->id,
                 'poktan' => 'Pengurus Unit Lumbung',
             ])
             ->assertOk()

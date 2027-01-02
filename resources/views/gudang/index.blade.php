@@ -9,8 +9,8 @@
 @section('content')
 <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
   <div>
-    <h1 class="font-headline text-headline-md text-on-surface">Gudang</h1>
-    <p class="font-body text-body-md text-on-surface-variant">Atur lokasi, kapasitas, dan batas minimum stok setiap gudang.</p>
+    <h1 class="font-headline text-headline-md text-on-surface">{{ request()->attributes->get('lumbung') ? 'Lumbung saya' : 'Gudang' }}</h1>
+    <p class="font-body text-body-md text-on-surface-variant">{{ $canManageGudang ? 'Atur lokasi, kapasitas, dan batas minimum stok setiap gudang.' : 'Lihat lokasi dan batas minimum stok lumbung.' }}</p>
   </div>
 </header>
 
@@ -62,7 +62,7 @@
   <!-- Tabel Read, Update, Delete Gudang -->
   <div class="lg:col-span-8 bg-surface border border-outline-variant rounded-md overflow-hidden">
     <div class="p-5 border-b border-outline-variant flex items-center justify-between">
-      <h2 class="font-title text-title-lg text-on-surface">Daftar Gudang Terdaftar</h2>
+      <h2 class="font-title text-title-lg text-on-surface">{{ request()->attributes->get('lumbung') ? 'Informasi lumbung' : 'Daftar Gudang Terdaftar' }}</h2>
 
     </div>
     <div class="w-full overflow-x-auto">

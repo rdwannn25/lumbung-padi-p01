@@ -21,6 +21,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::in(['petani', 'pengurus_lumbung', 'admin_desa'])],
+            'gudang_id' => ['required_if:role,pengurus_lumbung', 'nullable', 'integer', 'exists:gudangs,id'],
             'poktan' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -29,6 +30,7 @@ class UserController extends Controller
             'email' => trim($data['email']),
             'password' => Hash::make('password123'),
             'role' => $data['role'],
+            'gudang_id' => $data['role'] === 'pengurus_lumbung' ? (int) $data['gudang_id'] : null,
             'kelompok_tani' => isset($data['poktan']) && trim($data['poktan']) !== '' ? trim($data['poktan']) : null,
             'api_token' => Str::random(60),
         ]);
@@ -37,7 +39,7 @@ class UserController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Pengguna berhasil ditambahkan.',
-                'data' => $user->only(['id', 'name', 'email', 'role', 'kelompok_tani']),
+                'data' => $user->only(['id', 'name', 'email', 'role', 'kelompok_tani', 'gudang_id']),
             ], 201);
         }
 
@@ -59,6 +61,7 @@ class UserController extends Controller
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'role' => ['required', Rule::in(['petani', 'pengurus_lumbung', 'admin_desa'])],
+            'gudang_id' => ['required_if:role,pengurus_lumbung', 'nullable', 'integer', 'exists:gudangs,id'],
             'poktan' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -66,6 +69,8 @@ class UserController extends Controller
             'name' => trim($data['name']),
             'email' => trim($data['email']),
             'role' => $data['role'],
+            'gudang_id' => $data['role'] === 'pengurus_lumbung' ? (int) $data['gudang_id']
+                : ($data['role'] === 'petani' && $user->role === 'petani' ? $user->gudang_id : null),
             'kelompok_tani' => isset($data['poktan']) && trim($data['poktan']) !== '' ? trim($data['poktan']) : null,
         ]);
 
@@ -73,7 +78,7 @@ class UserController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Pengguna berhasil diperbarui.',
-                'data' => $user->only(['id', 'name', 'email', 'role', 'kelompok_tani']),
+                'data' => $user->only(['id', 'name', 'email', 'role', 'kelompok_tani', 'gudang_id']),
             ]);
         }
 

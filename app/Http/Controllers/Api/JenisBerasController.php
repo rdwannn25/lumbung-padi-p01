@@ -113,8 +113,8 @@ class JenisBerasController extends Controller
                 return $this->missing();
             }
 
-            if ($item->transaksis()->exists() || $item->grainDeposits()->exists()
-                || $item->withdrawals()->exists()
+            if ($item->transaksis()->withoutGlobalScope('lumbung')->exists() || $item->grainDeposits()->withoutGlobalScope('lumbung')->exists()
+                || $item->withdrawals()->withoutGlobalScope('lumbung')->exists()
                 || (Schema::hasTable('pengajuan_simpanans')
                     && DB::table('pengajuan_simpanans')->where('jenis_beras_id', $item->id)->exists())) {
                 $message = 'Varietas masih dipakai dalam transaksi atau pengajuan dan tidak dapat dihapus.';

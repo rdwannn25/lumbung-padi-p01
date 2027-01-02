@@ -20,6 +20,7 @@
 <body>
   @php
     $role = auth()->user()->role;
+    $lumbung = request()->attributes->get('lumbung');
     $roleLabel = $role === 'petani' ? 'Petani' : (in_array($role, ['pengurus_lumbung','petugas']) ? 'Pengurus lumbung' : 'Admin desa');
   @endphp
   <header class="mobile-head">
@@ -32,7 +33,11 @@
       <a href="{{ route('dashboard') }}">@include('partials.brand')</a>
       <button type="button" id="close-nav" aria-label="Tutup menu">&times;</button>
     </div>
-    <div class="account"><b>{{ auth()->user()->name }}</b><span>{{ $roleLabel }}</span></div>
+    <div class="account"><b>{{ auth()->user()->name }}</b><span>{{ $roleLabel }}</span>
+      @if($lumbung)
+        <span class="block mt-2 break-words">{{ $lumbung->kode_gudang }} · {{ $lumbung->nama_gudang }}</span>
+      @endif
+    </div>
     <nav aria-label="Menu e-Leuit" class="flex flex-col gap-1.5">
         <span class="caption">Menu Utama</span>
         <a href="{{ route('dashboard') }}" aria-current="{{ request()->routeIs('dashboard') ? 'page' : 'false' }}">
@@ -63,7 +68,7 @@
         @elseif(in_array($role, ['pengurus_lumbung', 'petugas']))
         <a href="{{ route('admin.gudang.index') }}"
    aria-current="{{ request()->routeIs('admin.gudang.*') ? 'page' : 'false' }}">
-    <span>Data Gudang</span>
+    <span>Lumbung Saya</span>
 </a>
           <a href="{{ route('pengurus.petani.index') }}" aria-current="{{ request()->routeIs('pengurus.petani.*') ? 'page' : 'false' }}">
             
@@ -114,15 +119,17 @@
         @endif
 
         @if(in_array($role, ['admin_desa','pengurus_lumbung','petugas','pimpinan'], true))
-          <a href="{{ route('laporan.desa') }}"><span>Laporan Desa</span></a>
+          <a href="{{ route('laporan.desa') }}"><span>{{ $lumbung ? 'Laporan Lumbung' : 'Laporan Desa' }}</span></a>
         @endif
+        @unless($lumbung)
         <a href="{{ route('home') }}" class="home-link">
           
           <span>Beranda</span>
         </a>
+        @endunless
       </nav>
     <div class="settings">
-      @env('local')
+      @if(app()->environment('local') && ! $lumbung)
       <form action="{{ route('demo.switch_role') }}" method="POST" class="flex flex-col gap-1">
         @csrf
         <label for="switch-role" class="font-label text-label-sm text-on-surface-variant">Ganti Peran Demo</label>
@@ -132,7 +139,7 @@
           <option value="admin_desa" {{ $role === 'admin_desa' ? 'selected' : '' }}>Admin Desa</option>
         </select>
       </form>
-      @endenv
+      @endif
       <div class="actions">
         <button type="button" data-theme-toggle-btn><span data-theme-label>Mode gelap</span></button>
         <form action="{{ route('logout') }}" method="POST">
