@@ -76,8 +76,12 @@ footer .bar{min-height:136px;font-weight:400}
 .access label{font-weight:600;display:block;margin:18px 0 7px}
 .access input:not([type=checkbox]){border-radius:5px;min-height:48px;width:100%;border:1px solid var(--body);background:transparent;padding:9px 12px}
 .password{position:relative}
-.password button{position:absolute;right:12px;top:0;bottom:0;font-weight:600;font-size:14px}
-#password{padding-right:115px}
+.password button{position:absolute;right:2px;top:0;bottom:0;width:44px;display:flex;align-items:center;justify-content:center;color:var(--body);border-radius:4px}
+.password button:hover{color:var(--ochre)}
+.password .icon-eye-off,.password button[aria-pressed=true] .icon-eye{display:none}
+.password button[aria-pressed=true] .icon-eye-off{display:block}
+#password{padding-right:48px}
+#password::-ms-reveal,#password::-ms-clear{display:none}
 .access .remember{font-size:15px;font-weight:400;display:flex;align-items:center;gap:8px;margin:18px 0 25px}
 .remember input{width:17px;height:17px;accent-color:var(--ink);margin:0}
 .access .btn{width:100%}

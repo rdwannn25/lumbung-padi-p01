@@ -46,8 +46,12 @@ const reveal = document.querySelector('#reveal');
 if (reveal) {
   const field = document.querySelector('#password');
   reveal.onclick = () => {
-    field.type = field.type === 'password' ? 'text' : 'password';
-    reveal.textContent = field.type === 'password' ? 'Lihat' : 'Sembunyikan';
+    const show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    const label = show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+    reveal.setAttribute('aria-pressed', String(show));
+    reveal.setAttribute('aria-label', label);
+    reveal.setAttribute('title', label);
   };
   document.querySelectorAll('[data-demo]').forEach(button => {
     button.onclick = () => {
