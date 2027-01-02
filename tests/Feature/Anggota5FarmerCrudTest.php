@@ -33,7 +33,6 @@ class Anggota5FarmerCrudTest extends TestCase
     public function test_farmer_can_crud_pending_grain_deposit_with_ownership_and_status_guards(): void
     {
         $gdg01 = Gudang::where('kode_gudang', 'GDG-01')->firstOrFail();
-        $gdg02 = Gudang::where('kode_gudang', 'GDG-02')->firstOrFail();
         $ir64 = JenisBeras::where('kode_jenis', 'BRS-01')->firstOrFail();
         $inpari = JenisBeras::where('kode_jenis', 'BRS-04')->firstOrFail();
 
@@ -69,13 +68,13 @@ class Anggota5FarmerCrudTest extends TestCase
         $this->withToken($this->petani->api_token)
             ->putJson("/api/setoran-gabah/{$depositId}", [
                 'deposit_date' => '2026-12-25',
-                'warehouse_id' => $gdg02->id,
+                'warehouse_id' => $gdg01->id,
                 'jenis_beras_id' => $inpari->id,
                 'estimated_gabah_kg' => 275,
                 'land_location_note' => 'Blok Barat Revisi',
             ])
             ->assertOk()
-            ->assertJsonPath('data.warehouse_id', $gdg02->id)
+            ->assertJsonPath('data.warehouse_id', $gdg01->id)
             ->assertJsonPath('data.jenis_beras_id', $inpari->id)
             ->assertJsonPath('data.estimated_gabah_kg', 275);
 
@@ -104,7 +103,6 @@ class Anggota5FarmerCrudTest extends TestCase
     public function test_farmer_can_crud_withdrawal_request_with_pending_reservation_recalculation(): void
     {
         $gdg01 = Gudang::where('kode_gudang', 'GDG-01')->firstOrFail();
-        $gdg02 = Gudang::where('kode_gudang', 'GDG-02')->firstOrFail();
         $ir64 = JenisBeras::where('kode_jenis', 'BRS-01')->firstOrFail();
 
         // Budi starts with 640 Kg balance
@@ -132,7 +130,7 @@ class Anggota5FarmerCrudTest extends TestCase
         // Updating first request from 400 Kg -> 500 Kg succeeds (excludes itself from reservation)
         $this->withToken($this->petani->api_token)
             ->putJson("/api/penarikan-beras/{$firstId}", [
-                'warehouse_id' => $gdg02->id,
+                'warehouse_id' => $gdg01->id,
                 'jenis_beras_id' => $ir64->id,
                 'requested_kg' => 500,
                 'notes' => 'Revisi konsumsi',
@@ -194,5 +192,72 @@ class Anggota5FarmerCrudTest extends TestCase
             ->getJson('/api/riwayat-simpanan?farmer_id='.$this->petaniLain->id)
             ->assertOk()
             ->assertJsonPath('farmer.id', $this->petaniLain->id);
+    }
+
+    private function submissions(): array
+    {
+        return [
+            'setoran-gabah' => [
+                'deposit_date' => '2026-12-25',
+                'estimated_gabah_kg' => 17,
+                'jenis_beras_id' => JenisBeras::firstOrFail()->id,
+            ],
+            'penarikan-beras' => ['requested_kg' => 5],
+        ];
+    }
+
+    public function test_farmer_can_only_submit_and_edit_at_assigned_warehouse(): void
+    {
+        $own = $this->petani->gudang_id;
+        $other = Gudang::whereKeyNot($own)->firstOrFail();
+        $this->withToken($this->petani->api_token);
+        foreach ($this->submissions() as $route => $payload) {
+            $uri = '/api/'.$route;
+            $this->getJson($uri)->assertOk()->assertJsonCount(1, 'warehouses')->assertJsonPath('warehouses.0.id', $own);
+            $wrong = $payload + ['warehouse_id' => $other->id];
+            $this->postJson($uri, $wrong)->assertForbidden();
+            $id = $this->postJson($uri, $payload)->assertCreated()->assertJsonPath('data.warehouse_id', $own)->json('data.id');
+            $this->putJson("$uri/$id", $wrong)->assertForbidden();
+            $this->getJson("$uri/$id")->assertOk()->assertJsonPath('data.warehouse_id', $own);
+            $this->putJson("$uri/$id", $payload + ['warehouse_id' => null])->assertOk()->assertJsonPath('data.warehouse_id', $own);
+        }
+    }
+
+    public function test_assignment_change_blocks_stale_forms_and_allows_resubmission(): void
+    {
+        $own = $this->petani->gudang_id;
+        $other = Gudang::whereKeyNot($own)->firstOrFail();
+        $this->withToken($this->petani->api_token);
+        foreach ($this->submissions() as $route => $payload) {
+            $uri = '/api/'.$route;
+            $this->petani->update(['gudang_id' => $own]);
+            $id = $this->postJson($uri, $payload)->assertCreated()->json('data.id');
+            $this->petani->update(['gudang_id' => null]);
+            $this->getJson($uri)->assertOk()->assertJsonCount(0, 'warehouses');
+            $this->postJson($uri, $payload)->assertForbidden();
+            $this->putJson("$uri/$id", $payload)->assertForbidden();
+            $this->petani->update(['gudang_id' => $other->id]);
+            $this->putJson("$uri/$id", $payload + ['warehouse_id' => $own])->assertForbidden();
+            $this->putJson("$uri/$id", $payload)->assertOk()->assertJsonPath('data.warehouse_id', $other->id);
+            $this->postJson($uri, $payload)->assertCreated()->assertJsonPath('data.warehouse_id', $other->id);
+        }
+    }
+
+    public function test_farmer_forms_show_fixed_placement_or_disabled_submit(): void
+    {
+        $this->actingAs($this->petani);
+        $forms = ['/petani/setor-gabah' => 'warehouse_id', '/petani/penarikan-beras' => 'tarik_warehouse_id'];
+        foreach ($forms as $url => $key) {
+            $this->get($url)->assertOk()->assertSee($this->petani->gudang->nama_gudang)
+                ->assertSee('id="'.$key.'" value="'.$this->petani->gudang_id.'"', false)
+                ->assertDontSee('<select id="'.$key.'"', false);
+        }
+        $this->petani->update(['gudang_id' => null]);
+        $this->actingAs($this->petani->fresh());
+        foreach ($forms as $url => $key) {
+            $this->get($url)->assertOk()->assertSee('Hubungi Admin Desa')
+                ->assertSee('type="submit" disabled', false);
+        }
+        $this->get('/petani/riwayat-simpanan')->assertOk();
     }
 }

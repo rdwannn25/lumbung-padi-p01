@@ -52,10 +52,15 @@
       <input type="hidden" id="tarik_edit_id">
 
       <label class="flex flex-col gap-1">
-        <span class="font-label text-label-md text-on-surface">Gudang Pengambilan (Preferensi)</span>
-        <select id="tarik_warehouse_id" class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md bg-surface focus:border-secondary focus:ring-secondary">
-          <option value="">Tentukan oleh Pengurus Lumbung</option>
-        </select>
+        @php($assignedWarehouse = auth()->user()->gudang)
+        <span class="font-label text-label-md text-on-surface">Lumbung penempatan</span>
+        <input type="hidden" id="tarik_warehouse_id" value="{{ $assignedWarehouse?->id }}">
+        @if($assignedWarehouse)
+          <strong class="font-body text-body-md text-on-surface">{{ $assignedWarehouse->kode_gudang }} · {{ $assignedWarehouse->nama_gudang }}</strong>
+          <span class="font-body text-body-sm text-on-surface-variant">Ditetapkan oleh Admin Desa.</span>
+        @else
+          <span role="alert" class="font-body text-body-md text-error">Anda belum ditempatkan di lumbung. Hubungi Admin Desa sebelum mengajukan penarikan.</span>
+        @endif
       </label>
 
       <label class="flex flex-col gap-1">
@@ -78,7 +83,7 @@
         <input type="text" id="tarik_notes" maxlength="255" placeholder="Konsumsi rumah tangga" required class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md bg-surface focus:border-secondary focus:ring-secondary">
       </label>
 
-      <button type="submit" id="btn-submit-tarik" class="w-full px-4 py-2.5 rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary-hover font-label text-label-lg transition-colors disabled:opacity-60">
+      <button type="submit" @disabled(!$assignedWarehouse) id="btn-submit-tarik" class="w-full px-4 py-2.5 rounded-DEFAULT bg-secondary text-on-secondary hover:bg-secondary-hover font-label text-label-lg transition-colors disabled:opacity-60">
         Kirim Permohonan Penarikan
       </button>
     </form>
@@ -149,7 +154,6 @@
 @push('scripts')
 <script>
 let dataPenarikan = [];
-let daftarGudangTarik = [];
 let daftarVarietasTarik = [];
 let availableBalanceKg = 0;
 let editingOriginalKg = 0;
@@ -211,12 +215,6 @@ function updateMaxHint() {
 }
 
 function renderDropdownsTarik() {
-  const selGdg = document.getElementById('tarik_warehouse_id');
-  const prevGdg = selGdg.value;
-  selGdg.innerHTML = '<option value="">Tentukan oleh Pengurus Lumbung</option>' +
-    daftarGudangTarik.map(g => `<option value="${g.id}">${esc(g.nama_gudang)} (Stok: ${formatKg(g.stok_saat_ini)})</option>`).join('');
-  if (prevGdg && daftarGudangTarik.some(g => String(g.id) === String(prevGdg))) selGdg.value = prevGdg;
-
   const selVar = document.getElementById('tarik_jenis_beras_id');
   const prevVar = selVar.value;
   selVar.innerHTML = '<option value="">Sesuai ketersediaan gudang</option>' +
@@ -240,7 +238,6 @@ function muatPenarikan() {
   axios.get('/api/penarikan-beras', { params: status ? { status } : {} })
     .then(res => {
       dataPenarikan = res.data.data || [];
-      if (Array.isArray(res.data.warehouses)) daftarGudangTarik = res.data.warehouses;
       if (Array.isArray(res.data.varieties)) daftarVarietasTarik = res.data.varieties;
       renderDropdownsTarik();
       updateSaldoUI(res.data.farmer_metrics, res.data.reserved_pending_kg, res.data.available_balance_kg);
@@ -279,7 +276,7 @@ function renderPenarikan() {
 
   tbody.innerHTML = rows.map(item => {
     const isPending = item.status === 'Menunggu Persetujuan';
-    const gudangLabel = item.warehouse?.nama_gudang || 'Menunggu penentuan pengurus';
+    const gudangLabel = item.warehouse?.nama_gudang || 'Lumbung belum tercatat';
     const varietasLabel = item.jenis_beras?.nama_jenis ? ` • ${item.jenis_beras.nama_jenis}` : '';
     const decisionLine = item.decision_notes
       ? `<div class="font-body text-body-sm ${item.status === 'Ditolak' ? 'text-error' : 'text-primary'}">Keputusan: ${esc(item.decision_notes)}</div>`
@@ -317,6 +314,7 @@ document.getElementById('form-tarik').addEventListener('submit', function(e) {
   e.preventDefault();
   const editId = document.getElementById('tarik_edit_id').value;
   const btn = document.getElementById('btn-submit-tarik');
+  if (btn.disabled || !document.getElementById('tarik_warehouse_id').value) return;
   btn.disabled = true;
 
   const payload = {
@@ -345,7 +343,6 @@ function editTarik(id) {
   const item = dataPenarikan.find(x => x.id === id);
   if (!item) return;
   document.getElementById('tarik_edit_id').value = item.id;
-  document.getElementById('tarik_warehouse_id').value = item.warehouse_id || '';
   document.getElementById('tarik_jenis_beras_id').value = item.jenis_beras_id || '';
   document.getElementById('tarik_requested_kg').value = item.requested_kg;
   document.getElementById('tarik_notes').value = item.notes || '';
@@ -382,7 +379,7 @@ function lihatStrukTarik(id) {
         ['Nama Petani', esc(d.farmer?.name || '-')],
         ['Poktan / Dusun', esc(`${d.farmer?.kelompok_tani || '-'} / ${d.farmer?.dusun || '-'}`)],
         ['Tanggal Pengajuan', `<span class="font-mono">${formatDate(d.created_at)}</span>`],
-        ['Gudang', esc(d.warehouse?.nama_gudang || 'Menunggu penentuan pengurus')],
+        ['Gudang', esc(d.warehouse?.nama_gudang || 'Lumbung belum tercatat')],
         ['Jenis Beras', esc(d.jenis_beras?.nama_jenis || 'Sesuai ketersediaan gudang')],
         ['Jumlah Diajukan', `<span class="font-mono font-bold text-secondary">${formatKg(d.requested_kg)}</span>`],
         ['Keperluan', esc(d.notes || '-')],

@@ -59,10 +59,15 @@
       </label>
 
       <label class="flex flex-col gap-1">
-        <span class="font-label text-label-md text-on-surface">Gudang Tujuan (Preferensi)</span>
-        <select id="warehouse_id" class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md bg-surface focus:border-primary focus:ring-primary">
-          <option value="">Tentukan oleh Pengurus Lumbung</option>
-        </select>
+        @php($assignedWarehouse = auth()->user()->gudang)
+        <span class="font-label text-label-md text-on-surface">Lumbung penempatan</span>
+        <input type="hidden" id="warehouse_id" value="{{ $assignedWarehouse?->id }}">
+        @if($assignedWarehouse)
+          <strong class="font-body text-body-md text-on-surface">{{ $assignedWarehouse->kode_gudang }} · {{ $assignedWarehouse->nama_gudang }}</strong>
+          <span class="font-body text-body-sm text-on-surface-variant">Ditetapkan oleh Admin Desa.</span>
+        @else
+          <span role="alert" class="font-body text-body-md text-error">Anda belum ditempatkan di lumbung. Hubungi Admin Desa sebelum mengajukan setoran.</span>
+        @endif
       </label>
 
       <label class="flex flex-col gap-1">
@@ -90,7 +95,7 @@
         <input type="text" id="land_location_note" maxlength="200" placeholder="Blok Sawah Timur RT 02" class="px-3.5 py-2 rounded-DEFAULT border border-outline-variant font-body text-body-md bg-surface focus:border-primary focus:ring-primary">
       </label>
 
-      <button type="submit" id="btn-submit" class="w-full px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors disabled:opacity-60">
+      <button type="submit" @disabled(!$assignedWarehouse) id="btn-submit" class="w-full px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors disabled:opacity-60">
         Simpan Pengajuan Setoran
       </button>
     </form>
@@ -163,7 +168,6 @@
 <script>
 let dataSetoran = [];
 let daftarVarietas = [];
-let daftarGudang = [];
 
 function esc(val) {
   return String(val ?? '')
@@ -231,14 +235,6 @@ function renderDropdowns() {
     selectVar.value = prevVar;
   }
 
-  const selectGdg = document.getElementById('warehouse_id');
-  const prevGdg = selectGdg.value;
-  selectGdg.innerHTML = '<option value="">Tentukan oleh Pengurus Lumbung</option>' +
-    daftarGudang.map(g => `<option value="${g.id}">${esc(g.nama_gudang)}</option>`).join('');
-  if (prevGdg && daftarGudang.some(g => String(g.id) === String(prevGdg))) {
-    selectGdg.value = prevGdg;
-  }
-
   updateEstimasiBeras();
 }
 
@@ -259,7 +255,6 @@ function muatSetoran() {
     .then(res => {
       dataSetoran = res.data.data || [];
       if (Array.isArray(res.data.varieties)) daftarVarietas = res.data.varieties;
-      if (Array.isArray(res.data.warehouses)) daftarGudang = res.data.warehouses;
       renderDropdowns();
       updateKpi(res.data.farmer_metrics, res.data.pending_deposits_count ?? null);
       renderSetoran();
@@ -297,7 +292,7 @@ function renderSetoran() {
 
   tbody.innerHTML = rows.map(item => {
     const namaVarietas = item.jenis_beras?.nama_jenis || '-';
-    const namaGudang = item.warehouse?.nama_gudang || 'Menunggu penentuan pengurus';
+    const namaGudang = item.warehouse?.nama_gudang || 'Lumbung belum tercatat';
     const isPending = item.status === 'Menunggu Verifikasi';
     const gabahDisplay = item.status === 'Selesai Digiling' && item.actual_gabah_kg !== null
       ? item.actual_gabah_kg
@@ -345,6 +340,7 @@ document.getElementById('form-setor').addEventListener('submit', function(e) {
   e.preventDefault();
   const editId = document.getElementById('edit_id').value;
   const btn = document.getElementById('btn-submit');
+  if (btn.disabled || !document.getElementById('warehouse_id').value) return;
   btn.disabled = true;
 
   const payload = {
@@ -375,7 +371,6 @@ function editSetoran(id) {
   if (!item) return;
   document.getElementById('edit_id').value = item.id;
   document.getElementById('deposit_date').value = item.deposit_date;
-  document.getElementById('warehouse_id').value = item.warehouse_id || '';
   document.getElementById('jenis_beras_id').value = item.jenis_beras_id;
   document.getElementById('estimated_gabah_kg').value = item.estimated_gabah_kg;
   document.getElementById('land_location_note').value = item.land_location_note || '';
@@ -412,7 +407,7 @@ function lihatStruk(id) {
         ['Poktan / Dusun', esc(`${d.farmer?.kelompok_tani || '-'} / ${d.farmer?.dusun || '-'}`)],
         ['Tanggal Setor', `<span class="font-mono">${esc(d.deposit_date)}</span>`],
         ['Varietas Padi', esc(d.jenis_beras?.nama_jenis || '-')],
-        ['Gudang Tujuan', esc(d.warehouse?.nama_gudang || 'Menunggu penentuan pengurus')],
+        ['Gudang Tujuan', esc(d.warehouse?.nama_gudang || 'Lumbung belum tercatat')],
         ['Lokasi Lahan', esc(d.land_location_note || '-')],
         ['Estimasi Gabah', `<span class="font-mono">${formatKg(d.estimated_gabah_kg)}</span>`],
         ['Gabah Aktual', d.actual_gabah_kg !== null ? `<span class="font-mono font-semibold">${formatKg(d.actual_gabah_kg)}</span>` : '-'],

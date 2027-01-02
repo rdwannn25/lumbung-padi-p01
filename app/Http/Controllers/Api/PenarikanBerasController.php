@@ -52,7 +52,9 @@ class PenarikanBerasController extends Controller
         $payload = [
             'status' => 'success',
             'data' => $enriched->values(),
-            'warehouses' => Gudang::query()->orderBy('kode_gudang')->get(['id', 'kode_gudang', 'nama_gudang', 'stok_saat_ini']),
+            'warehouses' => Gudang::query()
+                ->when($user->role === 'petani', fn ($query) => $query->whereKey($user->gudang_id ?? 0))
+                ->orderBy('kode_gudang')->get(['id', 'kode_gudang', 'nama_gudang', 'stok_saat_ini']),
             'varieties' => JenisBeras::query()->orderBy('kode_jenis')->get(['id', 'kode_jenis', 'nama_jenis']),
         ];
 
@@ -93,7 +95,7 @@ class PenarikanBerasController extends Controller
 
         $validated = $request->validate([
             'requested_kg' => ['required', 'numeric', 'gt:0'],
-            'warehouse_id' => ['nullable', 'exists:gudangs,id'],
+            'warehouse_id' => ['nullable', 'integer'],
             'jenis_beras_id' => ['nullable', 'exists:jenis_beras,id'],
             'notes' => ['nullable', 'string', 'max:255'],
             'farmer_id' => ['nullable', 'exists:users,id'],
@@ -128,7 +130,7 @@ class PenarikanBerasController extends Controller
             $withdrawalRequest = RiceWithdrawalRequest::create([
                 'request_code' => $code,
                 'farmer_id' => $farmer->id,
-                'warehouse_id' => $validated['warehouse_id'] ?? null,
+                'warehouse_id' => $farmer->submissionWarehouseId($validated['warehouse_id'] ?? null),
                 'jenis_beras_id' => $validated['jenis_beras_id'] ?? null,
                 'requested_kg' => $requestedKg,
                 'notes' => $validated['notes'] ?? 'Kebutuhan konsumsi keluarga',
@@ -160,7 +162,7 @@ class PenarikanBerasController extends Controller
 
         $validated = $request->validate([
             'requested_kg' => ['required', 'numeric', 'gt:0'],
-            'warehouse_id' => ['nullable', 'exists:gudangs,id'],
+            'warehouse_id' => ['nullable', 'integer'],
             'jenis_beras_id' => ['nullable', 'exists:jenis_beras,id'],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
@@ -198,7 +200,7 @@ class PenarikanBerasController extends Controller
 
             $reqItem->update([
                 'requested_kg' => $requestedKg,
-                'warehouse_id' => array_key_exists('warehouse_id', $validated) ? $validated['warehouse_id'] : $reqItem->warehouse_id,
+                'warehouse_id' => $farmer->submissionWarehouseId($validated['warehouse_id'] ?? null),
                 'jenis_beras_id' => array_key_exists('jenis_beras_id', $validated) ? $validated['jenis_beras_id'] : $reqItem->jenis_beras_id,
                 'notes' => $validated['notes'] ?? $reqItem->notes,
             ]);

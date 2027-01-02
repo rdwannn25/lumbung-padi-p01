@@ -44,6 +44,18 @@ class User extends Authenticatable
         return $this->belongsTo(Gudang::class, 'gudang_id');
     }
 
+    // Panggil setelah mengunci baris petani agar perubahan penempatan tidak berlomba dengan penyimpanan.
+    public function submissionWarehouseId(?int $requested): int
+    {
+        abort_unless($this->role === 'petani' && $this->gudang()->exists(), 403,
+            'Anda belum ditempatkan di lumbung. Hubungi Admin Desa.');
+        $assigned = (int) $this->gudang_id;
+        abort_if($requested !== null && $requested !== $assigned, 403,
+            'Lumbung tidak sesuai dengan penempatan Admin Desa. Muat ulang halaman.');
+
+        return $assigned;
+    }
+
     public function grainDeposits(): HasMany
     {
         return $this->hasMany(GrainDeposit::class, 'farmer_id');

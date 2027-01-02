@@ -46,7 +46,9 @@ class SetoranGabahController extends Controller
             'status' => 'success',
             'data' => $deposits,
             'varieties' => JenisBeras::query()->orderBy('kode_jenis')->get(),
-            'warehouses' => Gudang::query()->orderBy('kode_gudang')->get(['id', 'kode_gudang', 'nama_gudang', 'stok_saat_ini']),
+            'warehouses' => Gudang::query()
+                ->when($user->role === 'petani', fn ($query) => $query->whereKey($user->gudang_id ?? 0))
+                ->orderBy('kode_gudang')->get(['id', 'kode_gudang', 'nama_gudang', 'stok_saat_ini']),
         ];
 
         if ($user && $user->role === 'petani') {
@@ -98,7 +100,7 @@ class SetoranGabahController extends Controller
         $validated = $request->validate([
             'deposit_date' => ['required', 'date'],
             'jenis_beras_id' => ['required', 'exists:jenis_beras,id'],
-            'warehouse_id' => ['nullable', 'exists:gudangs,id'],
+            'warehouse_id' => ['nullable', 'integer'],
             'estimated_gabah_kg' => ['required', 'numeric', 'min:1'],
             'land_location_note' => ['nullable', 'string', 'max:200'],
             'farmer_id' => ['nullable', 'exists:users,id'],
@@ -108,9 +110,8 @@ class SetoranGabahController extends Controller
             ? $user->id
             : ($validated['farmer_id'] ?? $user?->id);
 
-        $farmer = User::findOrFail($farmerId);
-
-        $deposit = DB::transaction(function () use ($validated, $farmer): GrainDeposit {
+        $deposit = DB::transaction(function () use ($validated, $farmerId): GrainDeposit {
+            $farmer = User::lockForUpdate()->findOrFail($farmerId);
             $sequence = GrainDeposit::count() + 1;
             $code = 'STR-'.date('Ymd', strtotime($validated['deposit_date'])).'-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
             while (GrainDeposit::where('deposit_code', $code)->exists()) {
@@ -121,7 +122,7 @@ class SetoranGabahController extends Controller
             return GrainDeposit::create([
                 'deposit_code' => $code,
                 'farmer_id' => $farmer->id,
-                'warehouse_id' => $validated['warehouse_id'] ?? null,
+                'warehouse_id' => $farmer->submissionWarehouseId($validated['warehouse_id'] ?? null),
                 'jenis_beras_id' => $validated['jenis_beras_id'],
                 'deposit_date' => $validated['deposit_date'],
                 'land_location_note' => $validated['land_location_note'] ?? null,
@@ -140,7 +141,7 @@ class SetoranGabahController extends Controller
             'status' => 'success',
             'message' => "Jadwal setoran {$deposit->estimated_gabah_kg} Kg ({$deposit->deposit_code}) berhasil diajukan dan masuk antrean verifikasi Pengurus Lumbung.",
             'data' => $deposit,
-            'farmer_metrics' => $this->stateService->getFarmerMetrics($farmer),
+            'farmer_metrics' => $this->stateService->getFarmerMetrics($deposit->farmer),
         ], 201);
     }
 
@@ -151,7 +152,7 @@ class SetoranGabahController extends Controller
         $validated = $request->validate([
             'deposit_date' => ['required', 'date'],
             'jenis_beras_id' => ['required', 'exists:jenis_beras,id'],
-            'warehouse_id' => ['nullable', 'exists:gudangs,id'],
+            'warehouse_id' => ['nullable', 'integer'],
             'estimated_gabah_kg' => ['required', 'numeric', 'min:1'],
             'land_location_note' => ['nullable', 'string', 'max:200'],
         ]);
@@ -173,10 +174,11 @@ class SetoranGabahController extends Controller
                 ], 422);
             }
 
+            $farmer = User::lockForUpdate()->findOrFail($deposit->farmer_id);
             $deposit->update([
                 'deposit_date' => $validated['deposit_date'],
                 'jenis_beras_id' => $validated['jenis_beras_id'],
-                'warehouse_id' => array_key_exists('warehouse_id', $validated) ? $validated['warehouse_id'] : $deposit->warehouse_id,
+                'warehouse_id' => $farmer->submissionWarehouseId($validated['warehouse_id'] ?? null),
                 'estimated_gabah_kg' => round((float) $validated['estimated_gabah_kg'], 2),
                 'land_location_note' => $validated['land_location_note'] ?? null,
             ]);
