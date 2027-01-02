@@ -1,15 +1,20 @@
 const page = document.documentElement;
 const theme = document.querySelector('.theme');
-function syncTheme() {
-  const dark = page.dataset.theme === 'dark';
-  theme.setAttribute('aria-label', dark ? 'Pakai tema terang' : 'Pakai tema gelap');
-}
-syncTheme();
-theme.onclick = () => {
-  page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('eleuit-theme', page.dataset.theme); } catch {}
+if (theme) {
+  function syncTheme() {
+    const dark = page.dataset.theme === 'dark';
+    const label = dark ? 'Ubah ke mode terang' : 'Ubah ke mode gelap';
+    theme.setAttribute('aria-label', label);
+    theme.setAttribute('title', label);
+    theme.setAttribute('aria-pressed', String(dark));
+  }
   syncTheme();
-};
+  theme.onclick = () => {
+    page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('eleuit-theme', page.dataset.theme); } catch {}
+    syncTheme();
+  };
+}
 const menu = document.querySelector('#menu');
 const nav = document.querySelector('#nav');
 if (menu) {
